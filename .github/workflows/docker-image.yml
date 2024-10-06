@@ -4,6 +4,12 @@ on:
   push:
     branches: [ main ]
 
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Image version'
+        required: true
+
 env:
   REGISTRY: "registry.digitalocean.com/aroma"
   NEXT_JS_IMAGE_NAME: "app"

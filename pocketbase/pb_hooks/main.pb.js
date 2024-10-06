@@ -10,31 +10,35 @@ onAfterBootstrap(() => {
         "url": "",
     }))
 
-    $app.dao().db()
-        .select("id", "name", "url")
-        .from("calendars")
-        .where($dbx.not($dbx.exp("apprentice = true")))
-        .all(result);
+    try {
+        $app.dao().db()
+            .select("id", "name", "url")
+            .from("calendars")
+            .where($dbx.not($dbx.exp("apprentice = true")))
+            .all(result);
 
-    // process each calendar
-    for (const calendar of result) {
-        const res = $http.send({
-            "method": "GET",
-            "url": calendar.url,
-        });
+        // process each calendar
+        for (const calendar of result) {
+            const res = $http.send({
+                "method": "GET",
+                "url": calendar.url,
+            });
 
-        const data = res.raw;
-        const jcal = convertIcalToEvents(data, ICAL);
+            const data = res.raw;
+            const jcal = convertIcalToEvents(data, ICAL);
 
-        // save the events to the database
-        const record = $app.dao().findRecordById("calendars", calendar.id);
-        const form = new RecordUpsertForm($app, record);
+            // save the events to the database
+            const record = $app.dao().findRecordById("calendars", calendar.id);
+            const form = new RecordUpsertForm($app, record);
 
-        form.loadData({
-            "events": jcal
-        })
+            form.loadData({
+                "events": jcal
+            })
 
-        form.submit();
+            form.submit();
+        }
+    } catch (e) {
+        console.error(e)
     }
 })
 
@@ -49,31 +53,35 @@ cronAdd("processCalendars", "0 */3 * * *", () => {
         "url": "",
     }))
 
-    $app.dao().db()
-        .select("id", "name", "url")
-        .from("calendars")
-        .where($dbx.not($dbx.exp("apprentice = true")))
-        .all(result);
+    try {
+        $app.dao().db()
+            .select("id", "name", "url")
+            .from("calendars")
+            .where($dbx.not($dbx.exp("apprentice = true")))
+            .all(result);
 
-    // process each calendar
-    for (const calendar of result) {
-        const res = $http.send({
-            "method": "GET",
-            "url": calendar.url,
-        });
+        // process each calendar
+        for (const calendar of result) {
+            const res = $http.send({
+                "method": "GET",
+                "url": calendar.url,
+            });
 
-        const data = res.raw;
-        const jcal = convertIcalToEvents(data, ICAL);
+            const data = res.raw;
+            const jcal = convertIcalToEvents(data, ICAL);
 
-        // save the events to the database
-        const record = $app.dao().findRecordById("calendars", calendar.id);
-        const form = new RecordUpsertForm($app, record);
+            // save the events to the database
+            const record = $app.dao().findRecordById("calendars", calendar.id);
+            const form = new RecordUpsertForm($app, record);
 
-        form.loadData({
-            "events": jcal
-        })
+            form.loadData({
+                "events": jcal
+            })
 
-        form.submit();
+            form.submit();
+        }
+    } catch (e) {
+        console.error(e)
     }
 })
 

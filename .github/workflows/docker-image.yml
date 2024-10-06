@@ -4,12 +4,6 @@ on:
   push:
     branches: [ main ]
 
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Image version'
-        required: true
-
 env:
   REGISTRY: "ghcr.io"
   NEXT_JS_IMAGE_NAME: "app"

@@ -11,9 +11,10 @@ on:
         required: true
 
 env:
-  REGISTRY: "registry.digitalocean.com/aroma"
+  GHCR_REGISTRY: "ghcr.io"
   NEXT_JS_IMAGE_NAME: "app"
   POCKETBASE_IMAGE_NAME: "pocketbase"
+  REPOSITORY: ${{ github.repository }}
 
 jobs:
   build_and_push:
@@ -23,30 +24,18 @@ jobs:
     steps:
       - name: 🚚 Get latest code
         uses: actions/checkout@v4
-  
+
       - name: 🔜 Build Next.js Image
-        run: docker build -t $(echo $REGISTRY)/$(echo $NEXT_JS_IMAGE_NAME):$(echo $GITHUB_SHA | head -c7) -f ./app/Dockerfile ./app
+        run: docker build -t ${{ env.GHCR_REGISTRY }}/${{ env.REPOSITORY }}/${{ env.NEXT_JS_IMAGE_NAME }}:${{ github.sha }} -f ./app/Dockerfile ./app
   
       - name: 🏢 Build Pocketbase Image
-        run: docker build -t $(echo $REGISTRY)/$(echo $POCKETBASE_IMAGE_NAME):$(echo $GITHUB_SHA | head -c7) -f ./pocketbase/Dockerfile ./pocketbase
+        run: docker build -t ${{ env.GHCR_REGISTRY }}/${{ env.REPOSITORY }}/${{ env.POCKETBASE_IMAGE_NAME }}:${{ github.sha }} -f ./pocketbase/Dockerfile ./pocketbase
   
-      - name: ⚙️ Install doctl
-        uses: digitalocean/action-doctl@v2
-        with:
-          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-    
-      - name: 🕰️ Log in to DigitalOcean Container Registry with short-lived credentials
-        run: doctl registry login --expiry-seconds 600
-        
-      - name: 🚮 Remove all Next.js Images
-        run: if [ ! -z "$(doctl registry repository list | grep "$(echo $NEXT_JS_IMAGE_NAME)")" ]; then doctl registry repository delete-manifest $(echo $NEXT_JS_IMAGE_NAME) $(doctl registry repository list-tags $(echo $NEXT_JS_IMAGE_NAME) | grep -o "sha.*") --force; else echo "No repository"; fi
+      - name: 🔑 Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: 🚀 Push Next.js Image to GitHub Container Registry
+        run: docker push ${{ env.GHCR_REGISTRY }}/${{ env.REPOSITORY }}/${{ env.NEXT_JS_IMAGE_NAME }}:${{ github.sha }}
   
-      - name: 🚮 Remove all Pocketbase Images
-        run: if [ ! -z "$(doctl registry repository list | grep "$(echo $POCKETBASE_IMAGE_NAME)")" ]; then doctl registry repository delete-manifest $(echo $POCKETBASE_IMAGE_NAME) $(doctl registry repository list-tags $(echo $POCKETBASE_IMAGE_NAME) | grep -o "sha.*") --force; else echo "No repository"; fi
-  
-      - name: 🚀 Push Next.js Image to DigitalOcean Container Registry
-        run: docker push $(echo $REGISTRY)/$(echo $NEXT_JS_IMAGE_NAME):$(echo $GITHUB_SHA | head -c7)
-  
-      - name: 🚀 Push Pocketbase Image to DigitalOcean Container Registry
-        run: docker push $(echo $REGISTRY)/$(echo $POCKETBASE_IMAGE_NAME):$(echo $GITHUB_SHA | head -c7)
-        
+      - name: 🚀 Push Pocketbase Image to GitHub Container Registry
+        run: docker push ${{ env.GHCR_REGISTRY }}/${{ env.REPOSITORY }}/${{ env.POCKETBASE_IMAGE_NAME }}:${{ github.sha }}

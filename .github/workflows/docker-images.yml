@@ -6,8 +6,8 @@ on:
 
 env:
   REGISTRY: "ghcr.io"
-  NEXT_JS_IMAGE_NAME: "app"
-  POCKETBASE_IMAGE_NAME: "pocketbase"
+  NEXT_JS_IMAGE_NAME: "aroma-app"
+  POCKETBASE_IMAGE_NAME: "aroma-pocketbase"
 
 jobs:
   build_and_push:

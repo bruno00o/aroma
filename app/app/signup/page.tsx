@@ -1,4 +1,4 @@
-import SignupForm from "@/components/authentication-03";
+import SignupForm from "@/app/signup/signup-form";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

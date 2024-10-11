@@ -12,4 +12,15 @@ export function middleware(request: NextRequest) {
             return NextResponse.redirect(url);
         }
     }
+
+    if (request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname.startsWith('/signup') || request.nextUrl.pathname.startsWith('/forgot')) {
+        const authCookie = request.cookies.get('pb_auth');
+        const token = authCookie?.value ? JSON.parse(authCookie.value).token : null;
+
+        if (token && !isTokenExpired(token)) {
+            const url = request.nextUrl.clone();
+            url.pathname = '/dashboard';
+            return NextResponse.redirect(url);
+        }
+    }
 }

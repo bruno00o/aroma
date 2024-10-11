@@ -23,21 +23,26 @@ import {
 
 export default function LoginForm() {
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState<boolean>(false)
+  const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    
-    setError(null)
-    setLoading(true)
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+
     try {
-      await login(formData)
-    } catch (error) {
-      console.error(error)
-      setError((error as Error).message);
+      setError(null)
+      setLoading(true)
+
+      const { success, message } = await login(formData)
+
+      if (!success) {
+        setError(message)
+      }
+    } catch {
+      setError("Une erreur est survenue. Veuillez réessayer.")
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   return (
@@ -63,7 +68,7 @@ export default function LoginForm() {
           <div className="grid gap-2">
             <div className="flex items-center">
               <Label htmlFor="password">Mot de passe</Label>
-              <Link href="#" className="ml-auto inline-block text-sm underline">
+              <Link href="/forgot" className="ml-auto inline-block text-sm underline">
                 Mot de passe oublié ?
               </Link>
             </div>

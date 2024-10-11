@@ -1,6 +1,6 @@
 'use server'
 
-import PocketBase, { ClientResponseError } from 'pocketbase';
+import PocketBase, { ClientResponseError, RecordModel } from 'pocketbase';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -10,17 +10,44 @@ function codeToMessage(code: string) {
     console.log('code', code);
     switch (code) {
         case 'validation_invalid_email':
-            return 'L\'adresse email est invalide ou déjà utilisée';
+            return "L'adresse email n'est pas valide ou déjà utilisée";
         case 'validation_required':
-            return 'Ce champ est requis';
+            return "Ce champ est obligatoire";
         case 'validation_length_out_of_range':
-            return 'Le mot de passe doit contenir entre 8 et 72 caractères';
+            return "Le mot de passe doit contenir entre 8 et 72 caractères";
         default:
-            return 'Une erreur s\'est produite';
+            return "Une erreur s'est produite";
     }
 }
 
-export async function login(formData: FormData) {
+function getErrorMessage(error: unknown) {
+    if (error instanceof ClientResponseError) {
+        if (error.status === 403) {
+            return "Confirme ton adresse email avant de te connecter";
+        }
+
+        const errorData = error.data?.data;
+        if (errorData && Object.keys(errorData).length) {
+            const [firstField] = Object.keys(errorData);
+            const firstErrorCode = errorData[firstField]?.code;
+
+            return codeToMessage(firstErrorCode || 'unknown');
+        }
+    }
+    return "Impossible de t'authentifier";
+}
+
+function setAuthCookie(token: string, model: RecordModel) {
+    const cookie = JSON.stringify({ token, model });
+    cookies().set('pb_auth', cookie, {
+        secure: true,
+        path: '/',
+        sameSite: 'strict',
+        httpOnly: true,
+    });
+}
+
+export async function login(formData: FormData): Promise<{ success: boolean, message: string }> {
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
 
@@ -29,23 +56,15 @@ export async function login(formData: FormData) {
             .collection('users')
             .authWithPassword(email, password);
 
-        const cookie = JSON.stringify({ token, model });
-
-        cookies().set('pb_auth', cookie, {
-            secure: true,
-            path: '/',
-            sameSite: 'strict',
-            httpOnly: true,
-        });
+        setAuthCookie(token, model);
     } catch (error) {
-        console.error(error);
-        throw new Error('Impossible de t\'authentifier');
+        return { success: false, message: getErrorMessage(error) };
     }
 
     redirect('/dashboard');
 }
 
-export async function signup(formData: FormData) {
+export async function signup(formData: FormData): Promise<{ success: boolean, message: string }> {
     const firstName = formData.get('first-name') as string;
     const lastName = formData.get('last-name') as string;
     const username = formData.get('username') as string;
@@ -64,24 +83,27 @@ export async function signup(formData: FormData) {
 
     try {
         await pb.collection('users').create(data);
+        await pb.collection('users').requestVerification(email);
     } catch (error) {
-        console.error(error);
-        if (error instanceof ClientResponseError) {
-            const errorData = error.data.data;
-
-            const errorFields = Object.keys(errorData);
-
-            const firstField = errorFields[0];
-            const firstErrorCode = errorData[firstField].code;
-
-            throw new Error(codeToMessage(firstErrorCode));
-        }
-        throw new Error(codeToMessage('unknown'));
+        return { success: false, message: getErrorMessage(error) };
     }
-    redirect('/login');
+    
+    return { success: true, message: `Un email de confirmation a été envoyé à ${email}` };
 }
 
 export async function logout() {
     cookies().delete('pb_auth');
     redirect('/');
+}
+
+export async function forgotPassword(formData: FormData): Promise<{ success: boolean, message: string }> {
+    const email = formData.get('email') as string;
+
+    try {
+        await pb.collection('users').requestPasswordReset(email);
+    } catch (error) {
+        return { success: false, message: getErrorMessage(error) };
+    }
+
+    return { success: true, message: `Un email de réinitialisation a été envoyé à ${email}` };
 }

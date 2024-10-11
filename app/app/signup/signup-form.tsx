@@ -24,31 +24,38 @@ import { Loader2 } from "lucide-react"
 
 export default function SignupForm() {
   const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
   const [loading, setLoading] = useState<boolean>(false)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-
-    setError(null)
-    setLoading(true)
-
-    const password = formData.get("password") as string
-    const passwordConfirm = formData.get("password-confirm") as string
-
-    if (password !== passwordConfirm) {
-      setError("Les mots de passe ne correspondent pas")
-      setLoading(false)
-      return
-    }
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
 
     try {
-      await signup(formData)
-    } catch (error) {
-      console.error(error)
-      setError((error as Error).message);
+      setError(null)
+      setSuccess(null)
+      setLoading(true)
+
+      const password = formData.get("password") as string
+      const passwordConfirm = formData.get("password-confirm") as string
+
+      if (password !== passwordConfirm) {
+        setError("Les mots de passe ne correspondent pas")
+        return
+      }
+
+      const { success, message } = await signup(formData)
+
+      if (!success) {
+        throw new Error(message)
+      } else {
+        setSuccess(message)
+      }
+    } catch {
+      setError("Une erreur est survenue. Veuillez réessayer")
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   return (
@@ -104,6 +111,19 @@ export default function SignupForm() {
               <AlertTitle>Erreur</AlertTitle>
               <AlertDescription>
                 {error}
+              </AlertDescription>
+            </Alert>
+          }
+          {success &&
+            <Alert variant="default">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Succès</AlertTitle>
+              <AlertDescription>
+                {success}
+                <br />
+                <Link href="/login" className="underline">
+                  Connecte-toi
+                </Link>
               </AlertDescription>
             </Alert>
           }

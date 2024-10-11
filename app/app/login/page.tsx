@@ -1,4 +1,4 @@
-import LoginForm from "@/components/authentication-02";
+import LoginForm from "@/app/login/login-form";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

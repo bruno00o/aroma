@@ -20,9 +20,12 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert"
+import { useRouter } from 'next/navigation'
 
 export default function LoginForm() {
+  const router = useRouter()
   const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -37,6 +40,9 @@ export default function LoginForm() {
 
       if (!success) {
         setError(message)
+      } else {
+        setSuccess(message)
+        router.push('/dashboard')
       }
     } catch {
       setError("Une erreur est survenue. Veuillez réessayer.")
@@ -90,6 +96,15 @@ export default function LoginForm() {
               <AlertTitle>Erreur</AlertTitle>
               <AlertDescription>
                 {error}
+              </AlertDescription>
+            </Alert>
+          }
+          {success &&
+            <Alert variant="default">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Succès</AlertTitle>
+              <AlertDescription>
+                {success}
               </AlertDescription>
             </Alert>
           }

@@ -3,11 +3,11 @@
 import PocketBase, { ClientResponseError, RecordModel } from 'pocketbase';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { Calendar } from '@/types';
 
 const pb = new PocketBase(process.env.POCKETBASE_URL);
 
 function codeToMessage(code: string) {
-    console.log('code', code);
     switch (code) {
         case 'validation_invalid_email':
             return "L'adresse email n'est pas valide ou déjà utilisée";
@@ -52,16 +52,13 @@ export async function login(formData: FormData): Promise<{ success: boolean, mes
     const password = formData.get('password') as string;
 
     try {
-        const { token, record: model } = await pb
-            .collection('users')
-            .authWithPassword(email, password);
-
+        const { token, record: model } = await pb.collection('users').authWithPassword(email, password);
         setAuthCookie(token, model);
     } catch (error) {
         return { success: false, message: getErrorMessage(error) };
     }
 
-    redirect('/dashboard');
+    return { success: true, message: 'Connexion réussie' };
 }
 
 export async function signup(formData: FormData): Promise<{ success: boolean, message: string }> {
@@ -87,12 +84,13 @@ export async function signup(formData: FormData): Promise<{ success: boolean, me
     } catch (error) {
         return { success: false, message: getErrorMessage(error) };
     }
-    
+
     return { success: true, message: `Un email de confirmation a été envoyé à ${email}` };
 }
 
 export async function logout() {
     cookies().delete('pb_auth');
+    pb.authStore.clear();
     redirect('/');
 }
 
@@ -106,4 +104,25 @@ export async function forgotPassword(formData: FormData): Promise<{ success: boo
     }
 
     return { success: true, message: `Un email de réinitialisation a été envoyé à ${email}` };
+}
+
+export async function fetchUserCalendars(): Promise<Calendar[]> {
+    const cookie = cookies().get('pb_auth');
+    if (!cookie) {
+        return [];
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 5000));
+
+    const { token, model } = JSON.parse(cookie.value);
+    pb.authStore.save(token, model)
+
+    try {
+        const data = await pb.collection('calendars').getFullList();
+        return data as Calendar[];
+    } catch (error) {
+        console.error(error);
+    }
+
+    return [];
 }

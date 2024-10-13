@@ -13,7 +13,7 @@ export function middleware(request: NextRequest) {
         }
     }
 
-    if (request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname.startsWith('/signup') || request.nextUrl.pathname.startsWith('/forgot')) {
+    if (request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname.startsWith('/signup') || request.nextUrl.pathname.startsWith('/forgot') || request.nextUrl.pathname === '/') {
         const authCookie = request.cookies.get('pb_auth');
         const token = authCookie?.value ? JSON.parse(authCookie.value).token : null;
 

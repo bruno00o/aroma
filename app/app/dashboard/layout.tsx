@@ -34,6 +34,7 @@ export default async function RootLayout({
     }
 
     const preCalculatedData = {
+        mergedCalendars: mergedNonApprenticeCalendars,
         currentCourse,
         nextCourse,
         currentPeriod,

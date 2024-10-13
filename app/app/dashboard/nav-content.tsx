@@ -29,20 +29,20 @@ export function NavContent({ isApprentice }: { isApprentice: boolean }) {
             name: "École",
             href: "/dashboard/school",
             icon: <School className="mr-2 h-4 w-4" />,
-            variant: pathname === "/dashboard/school" ? "secondary" : "ghost",
+            variant: pathname.startsWith("/dashboard/school") ? "secondary" : "ghost",
         },
-        {
+        /* {
             name: "Amis",
             href: "/dashboard/friends",
             icon: <Users className="mr-2 h-4 w-4" />,
-            variant: pathname === "/dashboard/friends" ? "secondary" : "ghost",
+            variant: pathname.startsWith("/dashboard/friends") ? "secondary" : "ghost",
         },
         {
             name: "Paramètres",
             href: "/dashboard/settings",
             icon: <Settings className="mr-2 h-4 w-4" />,
-            variant: pathname === "/dashboard/settings" ? "secondary" : "ghost",
-        },
+            variant: pathname.startsWith("/dashboard/settings") ? "secondary" : "ghost",
+        }, */
     ]
 
     if (isApprentice) {
@@ -50,7 +50,7 @@ export function NavContent({ isApprentice }: { isApprentice: boolean }) {
             name: "Entreprise",
             href: "/dashboard/apprentice",
             icon: <Building className="mr-2 h-4 w-4" />,
-            variant: pathname === "/dashboard/apprentice" ? "secondary" : "ghost",
+            variant: pathname.startsWith("/dashboard/apprentice") ? "secondary" : "ghost",
         });
     }
 

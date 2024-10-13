@@ -1,4 +1,4 @@
-import { Calendar, CalendarApprenticeEvent, CalendarApprenticeEventType, CalendarEvent, CalendarSchoolEvent } from '@/types';
+import { Calendar, CalendarApprenticeEvent, CalendarApprenticeEventType, CalendarEvent, CalendarSchoolEvent, WeekSchoolEvents } from '@/types';
 
 function formatCalendarSchoolEvent(event: CalendarEvent): CalendarSchoolEvent {
     const splitted = event[1][5]?.[3].trim().split('\n') || [];
@@ -103,4 +103,70 @@ export function calculateNextCompanyDay(calendar: Calendar): Date | null {
 export function calculateNextSchoolDay(calendar: Calendar): Date | null {
     const event = findNextApprenticeDayEvent(new Date(), calendar.events[2], 'Cours');
     return event ? event.start : null;
+}
+
+export function getMonday(date: Date = new Date()): Date {
+    const today = new Date(date);
+    const day = today.getDay();
+    const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+    const monday = new Date(today.setDate(diff));
+    monday.setHours(0, 0, 0, 0);
+    return monday;
+}
+
+export function weekSchoolEvents(calendar: Calendar, date: Date = new Date()): WeekSchoolEvents {
+    const currentWeekStart = getMonday(date);
+    const currentWeekEnd = new Date(currentWeekStart);
+    currentWeekEnd.setDate(currentWeekEnd.getDate() + 6);
+
+    const nextWeekStart = new Date(currentWeekStart);
+    nextWeekStart.setDate(nextWeekStart.getDate() + 7);
+    const nextWeekEnd = new Date(nextWeekStart);
+    nextWeekEnd.setDate(nextWeekEnd.getDate() + 6);
+
+    const currentWeekEvents = calendar.events[2].filter(event => {
+        const start = new Date(event[1][1][3]);
+        return start >= date && start <= currentWeekEnd;
+    });
+
+    const nextWeekEvents = calendar.events[2].filter(event => {
+        const start = new Date(event[1][1][3]);
+        return start >= nextWeekStart && start <= nextWeekEnd;
+    });
+
+    const weekEvents = currentWeekEvents.length === 0 ? nextWeekEvents : currentWeekEvents;
+    const weekStart = currentWeekEvents.length === 0 ? nextWeekStart : currentWeekStart;
+
+    const monday = [] as CalendarSchoolEvent[];
+    const tuesday = [] as CalendarSchoolEvent[];
+    const wednesday = [] as CalendarSchoolEvent[];
+    const thursday = [] as CalendarSchoolEvent[];
+    const friday = [] as CalendarSchoolEvent[];
+    const saturday = [] as CalendarSchoolEvent[];
+    const sunday = [] as CalendarSchoolEvent[];
+
+    weekEvents.forEach(event => {
+        const start = new Date(event[1][1][3]);
+        const day = start.getDay();
+        switch (day) {
+            case 1: monday.push(formatCalendarSchoolEvent(event)); break;
+            case 2: tuesday.push(formatCalendarSchoolEvent(event)); break;
+            case 3: wednesday.push(formatCalendarSchoolEvent(event)); break;
+            case 4: thursday.push(formatCalendarSchoolEvent(event)); break;
+            case 5: friday.push(formatCalendarSchoolEvent(event)); break;
+            case 6: saturday.push(formatCalendarSchoolEvent(event)); break;
+            case 0: sunday.push(formatCalendarSchoolEvent(event)); break;
+        }
+    });
+
+    return {
+        weekStart,
+        monday,
+        tuesday,
+        wednesday,
+        thursday,
+        friday,
+        saturday,
+        sunday
+    };
 }

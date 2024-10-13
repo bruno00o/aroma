@@ -8,10 +8,10 @@ export default function Dashboard() {
     const { currentCourse, nextCourse, currentPeriod, nextCompanyDay, nextSchoolDay } = preCalculatedData;
 
     return (
-        <div className="chart-wrapper mx-auto flex w-full flex-col flex-wrap items-start justify-center gap-6 sm:flex-row">
+        <div className="mx-auto flex w-full flex-col flex-wrap items-start justify-center gap-6 sm:flex-row">
             <div className="grid w-full gap-6 sm:grid-cols-2 lg:max-w-[22rem] lg:grid-cols-1 xl:max-w-[25rem]">
                 {currentCourse && (
-                    <InfoCard title="Cours actuel" content={currentCourse.name} isLive />
+                    <InfoCard title="Cours actuel" calendarSchoolEvent={currentCourse} isLive />
                 )}
                 {nextCourse && (
                     <InfoCard title="Prochain cours" calendarSchoolEvent={nextCourse} date={nextCourse.start} showRemaining />

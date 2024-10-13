@@ -3,7 +3,6 @@
 import { Building, CalendarDays, Clock, School } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useState, useEffect } from "react"
-import { Separator } from "./ui/separator";
 import { CalendarApprenticeEventType, CalendarSchoolEvent } from "@/types";
 import { formatApprenticeDayEvent } from "@/app/dashboard/utils/calendar-utils";
 import { SchoolEventCard } from "./school-event-card";
@@ -73,7 +72,6 @@ export function InfoCard({ title, content, date, isLive = false, showRemaining, 
                     )}
                 </CardTitle>
             </CardHeader>
-            <Separator />
             <CardContent className="pt-6">
                 {(date) &&
                     <div className="space-y-6">
@@ -98,8 +96,6 @@ export function InfoCard({ title, content, date, isLive = false, showRemaining, 
                         {eventType && eventTypeDiv}
                     </div>
                 }
-
-
                 {content && <p className="text-lg font-medium my-2">{content}</p>}
             </CardContent>
         </Card>

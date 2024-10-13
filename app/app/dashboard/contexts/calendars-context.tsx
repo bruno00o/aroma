@@ -4,6 +4,7 @@ import React, { createContext, useContext, ReactNode } from "react";
 import { Calendar, CalendarApprenticeEventType, CalendarSchoolEvent } from "@/types";
 
 interface PreCalculatedData {
+    mergedCalendars: Calendar;
     currentCourse: CalendarSchoolEvent | null;
     nextCourse: CalendarSchoolEvent | null;
     currentPeriod: CalendarApprenticeEventType | null;

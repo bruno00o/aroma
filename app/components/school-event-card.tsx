@@ -9,13 +9,13 @@ import {
 
 function getBackgroundColor(event: CalendarSchoolEvent) {
     if (event.name.toLowerCase().includes('cm')) {
-        return 'bg-[#D0F4DE]'
+        return 'bg-[#fcd7e5]'
     } else if (event.name.toLowerCase().includes('td')) {
         return 'bg-[#FCF6BD]'
     } else if (event.name.toLowerCase().includes('tp')) {
         return 'bg-[#E4C1F9]'
     } else {
-        return 'bg-background'
+        return 'bg-[#ccfcfb]'
     }
 }
 
@@ -24,14 +24,16 @@ export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
         <Card className={getBackgroundColor(event)}>
             <CardHeader className="pb-2">
                 <CardTitle className="text-xl">{event.name}</CardTitle>
-                <CardDescription>
-                    <p className="font-semibold text-sm">{event.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {event.end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-                    <p>{event.start.toLocaleDateString()}</p>
+                <CardDescription className="flex flex-col">
+                    <span className="font-semibold text-sm">
+                        {event.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {event.end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                    <span>{event.start.toLocaleDateString()}</span>
                 </CardDescription>
             </CardHeader>
-            <CardContent>
-                <p>{event.teacher}</p>
-                <p>{event.location}</p>
+            <CardContent className="flex flex-col">
+                <span>{event.teacher}</span>
+                <span>{event.location}</span>
             </CardContent>
         </Card>
     )

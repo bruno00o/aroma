@@ -65,3 +65,14 @@ export interface CalendarSchoolEvent {
     teacher: string;
     location: string;
 }
+
+export interface WeekSchoolEvents {
+    weekStart: Date;
+    monday: CalendarSchoolEvent[];
+    tuesday: CalendarSchoolEvent[];
+    wednesday: CalendarSchoolEvent[];
+    thursday: CalendarSchoolEvent[];
+    friday: CalendarSchoolEvent[];
+    saturday: CalendarSchoolEvent[];
+    sunday: CalendarSchoolEvent[];
+}

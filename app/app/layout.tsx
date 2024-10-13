@@ -9,6 +9,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Aroma",
+  description: "Remplace ADE avec Aroma",
 };
 
 export default function RootLayout({

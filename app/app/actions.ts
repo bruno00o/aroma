@@ -112,8 +112,6 @@ export async function fetchUserCalendars(): Promise<Calendar[]> {
         return [];
     }
 
-    await new Promise(resolve => setTimeout(resolve, 5000));
-
     const { token, model } = JSON.parse(cookie.value);
     pb.authStore.save(token, model)
 

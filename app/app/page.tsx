@@ -1,5 +1,5 @@
 import WordFadeIn from "@/components/ui/word-fade-in";
-import HeroVideoDialog from "@/components/ui/hero-video-dialog";
+// import HeroVideoDialog from "@/components/ui/hero-video-dialog";
 import BlurFade from "@/components/ui/blur-fade";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -35,7 +35,7 @@ export default function Home() {
             </ShimmerButton>
           </Link>
         </BlurFade>
-        <BlurFade delay={0.5} inView>
+        {/* <BlurFade delay={0.5} inView>
           <div className="relative mt-6 max-w-screen-lg">
             <HeroVideoDialog
               className="dark:hidden block"
@@ -45,7 +45,7 @@ export default function Home() {
               thumbnailAlt="Hero Video"
             />
           </div>
-        </BlurFade>
+        </BlurFade> */}
       </div>
     </>
   );

@@ -2,11 +2,11 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { useCalendars } from "../../contexts/calendars-context"
-import { weekSchoolEvents, getMonday } from "../../utils/calendar-utils"
+import { weekSchoolEvents } from "../../utils/calendar-utils"
 import { SchoolEventCard } from "@/components/school-event-card"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Skeleton } from '@/components/ui/skeleton'
 
 export default function CalendarTimetable() {
@@ -69,7 +69,7 @@ export default function CalendarTimetable() {
                     <h1 className="text-2xl font-bold">Emploi du temps de la semaine du {weekStart.toLocaleDateString()}</h1>
                 ) : (
                     <div className='flex items-center gap-2'>
-                        <h1 className="text-2xl font-bold">Emploi du temps de la semaine du</h1>
+                        <h1 className="text-2xl font-bold"  >Emploi du temps de la semaine du</h1>
                         <Skeleton className="w-32 h-6 bg-gray-200" />
                     </div>
                 )}

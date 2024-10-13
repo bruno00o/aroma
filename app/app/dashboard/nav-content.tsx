@@ -1,6 +1,6 @@
 'use client'
 
-import { Building, House, School, Settings, Users } from "lucide-react";
+import { Building, House, School/* , Settings, Users */ } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";

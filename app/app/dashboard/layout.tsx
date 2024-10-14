@@ -3,6 +3,7 @@ import { fetchUserCalendars } from "../actions";
 import { DashboardHeader } from "./dashboard-header";
 import { CalendarsProvider } from "./contexts/calendars-context";
 import { mergeCalendars, calculateCurrentCourse, calculateNextCourse, calculateCurrentPeriod, calculateNextCompanyDay, calculateNextSchoolDay } from "./utils/calendar-utils";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
     title: "Dashboard",
@@ -49,10 +50,12 @@ export default async function RootLayout({
             isApprentice={isApprentice}
         >
             <div className="flex min-h-screen w-full flex-col">
-                <DashboardHeader isApprentice={isApprentice} />
-                <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
-                    {children}
-                </main>
+                <Suspense>
+                    <DashboardHeader isApprentice={isApprentice} />
+                    <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
+                        {children}
+                    </main>
+                </Suspense>
             </div>
         </CalendarsProvider>
     );

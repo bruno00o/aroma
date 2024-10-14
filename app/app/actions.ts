@@ -44,6 +44,7 @@ function setAuthCookie(token: string, model: RecordModel) {
         path: '/',
         sameSite: 'strict',
         httpOnly: true,
+        expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // TODO: check if works
     });
 }
 

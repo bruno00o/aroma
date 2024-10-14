@@ -84,7 +84,7 @@ export function calculateCurrentCourse(calendar: Calendar): CalendarSchoolEvent 
 export function calculateNextCourse(calendar: Calendar): CalendarSchoolEvent | null {
     const now = new Date();
     const nextEvent = calendar.events[2].find(event => {
-        const start = new Date(event[1][2][3]);
+        const start = new Date(event[1][1][3]);
         return start > now;
     });
     return nextEvent ? formatCalendarSchoolEvent(nextEvent) : null;

@@ -73,6 +73,8 @@ export function InfoCard({ title, content, date, isLive = false, showRemaining, 
                 </CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
+                {(!date && calendarSchoolEvent) && <SchoolEventCard event={calendarSchoolEvent} />}
+
                 {(date) &&
                     <div className="space-y-6">
                         {calendarSchoolEvent && <SchoolEventCard event={calendarSchoolEvent} />}

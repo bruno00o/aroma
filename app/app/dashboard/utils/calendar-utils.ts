@@ -119,23 +119,23 @@ export function weekSchoolEvents(calendar: Calendar, date: Date = new Date()): W
     const currentWeekEnd = new Date(currentWeekStart);
     currentWeekEnd.setDate(currentWeekEnd.getDate() + 6);
 
-    const nextWeekStart = new Date(currentWeekStart);
+    /* const nextWeekStart = new Date(currentWeekStart);
     nextWeekStart.setDate(nextWeekStart.getDate() + 7);
     const nextWeekEnd = new Date(nextWeekStart);
-    nextWeekEnd.setDate(nextWeekEnd.getDate() + 6);
+    nextWeekEnd.setDate(nextWeekEnd.getDate() + 6); */
 
     const currentWeekEvents = calendar.events[2].filter(event => {
         const start = new Date(event[1][1][3]);
-        return start >= date && start <= currentWeekEnd;
+        return start >= currentWeekStart && start <= currentWeekEnd;
     });
 
-    const nextWeekEvents = calendar.events[2].filter(event => {
+    /* const nextWeekEvents = calendar.events[2].filter(event => {
         const start = new Date(event[1][1][3]);
         return start >= nextWeekStart && start <= nextWeekEnd;
-    });
+    }); */
 
-    const weekEvents = currentWeekEvents.length === 0 ? nextWeekEvents : currentWeekEvents;
-    const weekStart = currentWeekEvents.length === 0 ? nextWeekStart : currentWeekStart;
+    const weekEvents = currentWeekEvents;
+    const weekStart = currentWeekStart;
 
     const monday = [] as CalendarSchoolEvent[];
     const tuesday = [] as CalendarSchoolEvent[];

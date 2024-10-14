@@ -12,7 +12,7 @@ import { logout } from "../actions";
 
 export function DashboardHeader({ isApprentice }: { isApprentice: boolean }) {
     return (
-        <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
             <nav className="hidden flex-col gap-2 text-lg font-medium md:flex md:flex-row md:items-center md:gap-1 md:text-sm lg:gap-2">
                 <NavContent isApprentice={isApprentice} />
             </nav>

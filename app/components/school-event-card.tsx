@@ -6,6 +6,8 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
+import Link from "next/link";
+import { usePathname } from 'next/navigation';
 
 function getBackgroundColor(event: CalendarSchoolEvent) {
     if (event.name.toLowerCase().includes('cm')) {
@@ -20,7 +22,11 @@ function getBackgroundColor(event: CalendarSchoolEvent) {
 }
 
 export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
-    return (
+    const pathname = usePathname();
+    const isCalendarPage = pathname === '/dashboard/school/calendar';
+    const formattedDate = event.start.toISOString().split('T')[0];
+
+    const Content = (
         <Card className={getBackgroundColor(event)}>
             <CardHeader className="pb-2">
                 <CardTitle className="text-xl">{event.name}</CardTitle>
@@ -36,5 +42,15 @@ export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
                 <span>{event.location}</span>
             </CardContent>
         </Card>
-    )
+    );
+
+    if (isCalendarPage) {
+        return Content;
+    }
+
+    return (
+        <Link href={`/dashboard/school/calendar?date=${formattedDate}`}>
+            {Content}
+        </Link>
+    );
 }

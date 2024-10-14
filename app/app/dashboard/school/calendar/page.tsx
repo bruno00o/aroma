@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react'
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useCalendars } from "../../contexts/calendars-context"
 import { weekSchoolEvents } from "../../utils/calendar-utils"
 import { SchoolEventCard } from "@/components/school-event-card"
@@ -8,13 +8,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Skeleton } from '@/components/ui/skeleton'
+import { useSearchParams } from 'next/navigation'
 
 export default function CalendarTimetable() {
+    const searchParams = useSearchParams()
+
+    const queryDate = searchParams.get('date')
+    const initialDate = queryDate ? new Date(queryDate) : new Date()
+
     const { preCalculatedData } = useCalendars()
     const { mergedCalendars } = preCalculatedData
 
-    const [selectedDate, setSelectedDate] = useState(() => new Date())
+    const [selectedDate, setSelectedDate] = useState(initialDate)
     const [weekStart, setWeekStart] = useState((null) as Date | null)
+
+    const containerRef = useRef<HTMLDivElement>(null)
 
     const weekEvents = useMemo(() => {
         return weekSchoolEvents(mergedCalendars, selectedDate)
@@ -62,8 +70,30 @@ export default function CalendarTimetable() {
         })
     }, [])
 
+    const scrollToDay = useCallback((date: Date) => {
+        if (containerRef.current) {
+            const dayElement = containerRef.current.querySelector(`[data-date="${date.toDateString()}"]`)
+            if (dayElement) {
+                const offset = 72;
+                const elementPosition = dayElement.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - offset;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            }
+        }
+    }, [])
+
+    useEffect(() => {
+        if (queryDate) {
+            scrollToDay(new Date(queryDate))
+        }
+    }, [queryDate, scrollToDay])
+
     return (
-        <div className="container mx-auto p-4">
+        <div className="container mx-auto p-4" ref={containerRef}>
             <div className="flex flex-col justify-between items-center mb-4 lg:flex-row gap-4">
                 {weekStart !== null ? (
                     <h1 className="text-2xl font-bold">Emploi du temps de la semaine du {weekStart.toLocaleDateString()}</h1>
@@ -87,11 +117,16 @@ export default function CalendarTimetable() {
                     className={`grid grid-cols-1 gap-4 items-start ${weekDays.length === 5 ? 'xl:grid-cols-5' : ''} ${weekDays.length === 6 ? 'xl:grid-cols-6' : ''} ${weekDays.length === 7 ? 'xl:grid-cols-7' : ''}`}
                 >
                     {weekDays.map((day) => (
-                        <Card key={day} className="flex flex-col">
+                        <Card key={day} className="flex flex-col" data-date={getEventsForDay(day)[0]?.start.toDateString()}>
                             <CardHeader className="bg-primary text-primary-foreground rounded-t-lg px-6 py-3">
-                                <CardTitle className="text-xl font-bold flex items-center gap-4">{day}</CardTitle>
+                                <CardTitle className="text-xl font-bold flex items-center gap-4">
+                                    {day}
+                                </CardTitle>
                             </CardHeader>
                             <CardContent className="p-2 space-y-2">
+                                {getEventsForDay(day).length === 0 && (
+                                    <p className="text-center text-lg font-medium">Aucun cours</p>
+                                )}
                                 {getEventsForDay(day).map((event, index) => (
                                     <SchoolEventCard key={index} event={event} />
                                 ))}

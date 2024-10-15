@@ -9,7 +9,7 @@ export function middleware(request: NextRequest) {
         const token = authCookie?.value ? JSON.parse(authCookie.value).token : null;
         pb.authStore.save(token);
 
-        if (!token || !pb.authStore.isValid) {
+        if (!pb.authStore.isValid) {
             const url = request.nextUrl.clone();
             url.pathname = '/login';
             return NextResponse.redirect(url);
@@ -21,7 +21,7 @@ export function middleware(request: NextRequest) {
         const token = authCookie?.value ? JSON.parse(authCookie.value).token : null;
         pb.authStore.save(token);
 
-        if (!token || pb.authStore.isValid) {
+        if (pb.authStore.isValid) {
             const url = request.nextUrl.clone();
             url.pathname = '/dashboard';
             return NextResponse.redirect(url);

@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/card"
 import Link from "next/link";
 import { usePathname } from 'next/navigation';
+import { Suspense } from "react";
 
 function getBackgroundColor(event: CalendarSchoolEvent) {
     if (event.name.toLowerCase().includes('cm')) {
@@ -29,13 +30,17 @@ export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
     const Content = (
         <Card className={getBackgroundColor(event)}>
             <CardHeader className="pb-2">
-                <CardTitle className="text-xl">{event.name}</CardTitle>
-                <CardDescription className="flex flex-col">
-                    <span className="font-semibold text-sm">
-                        {event.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {event.end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </span>
-                    <span>{event.start.toLocaleDateString()}</span>
-                </CardDescription>
+                <CardTitle className="text-xl">
+                    {event.name}
+                </CardTitle>
+                <Suspense>
+                    <CardDescription className="flex flex-col">
+                        <span className="font-semibold text-sm">
+                            {event.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {event.end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                        <span>{event.start.toLocaleDateString()}</span>
+                    </CardDescription>
+                </Suspense>
             </CardHeader>
             <CardContent className="flex flex-col">
                 <span>{event.teacher}</span>

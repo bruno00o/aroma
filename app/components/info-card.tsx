@@ -2,7 +2,7 @@
 
 import { Building, CalendarDays, Clock, School } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { CalendarApprenticeEventType, CalendarSchoolEvent } from "@/types";
 import { formatApprenticeDayEvent } from "@/app/dashboard/utils/calendar-utils";
 import { SchoolEventCard } from "./school-event-card";
@@ -23,17 +23,39 @@ export function InfoCard({ title, content, date, isLive = false, showRemaining, 
     const [eventTypeDiv, setEventTypeDiv] = useState<JSX.Element>()
 
     useEffect(() => {
-        const calculateDaysRemaining = () => {
-            const today = new Date()
-            const next = date as Date
-            const timeDiff = next.getTime() - today.getTime()
-            const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24))
-            setDaysRemaining(daysDiff === 0 ? "Aujourd'hui" : daysDiff === 1 ? "Demain" : `${daysDiff} jours`)
-            setShowInDays(daysDiff > 1)
-        }
+        const calculateTimeRemaining = () => {
+            const now = new Date();
+            const next = date as Date;
+            const timeDiff = next.getTime() - now.getTime();
+            const daysDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
+            const hoursDiff = Math.floor((timeDiff % (1000 * 3600 * 24)) / (1000 * 3600));
+            const minutesDiff = Math.floor((timeDiff % (1000 * 3600)) / (1000 * 60));
+        
+            if (daysDiff < 0 || (daysDiff === 0 && hoursDiff < 0)) {
+                setDaysRemaining("Passé");
+                setShowInDays(false);
+            } else if (daysDiff === 0) {
+                if (hoursDiff === 0) {
+                    if (minutesDiff <= 0) {
+                        setDaysRemaining("Maintenant");
+                    } else {
+                        setDaysRemaining(`Dans ${minutesDiff} minute${minutesDiff > 1 ? 's' : ''}`);
+                    }
+                } else {
+                    setDaysRemaining(`Dans ${hoursDiff} heure${hoursDiff > 1 ? 's' : ''}`);
+                }
+                setShowInDays(false);
+            } else if (daysDiff === 1) {
+                setDaysRemaining("Demain");
+                setShowInDays(true);
+            } else {
+                setDaysRemaining(`${daysDiff} jours`);
+                setShowInDays(true);
+            }
+        };
 
         if (date) {
-            calculateDaysRemaining()
+            calculateTimeRemaining()
         }
 
         if (eventType) {
@@ -86,15 +108,17 @@ export function InfoCard({ title, content, date, isLive = false, showRemaining, 
                                 <p className="text-lg font-bold">{(date).toLocaleDateString("fr-FR", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</p>
                             </div>
                         </div>
-                        {showRemaining &&
-                            <div className="flex items-center space-x-4">
-                                <Clock className="h-6 w-6 text-primary" />
-                                <div>
-                                    {showInDays && <p className="text-sm font-medium leading-none">Dans</p>}
-                                    <p className="text-lg font-bold">{daysRemaining}</p>
+                        <Suspense>
+                            {showRemaining &&
+                                <div className="flex items-center space-x-4">
+                                    <Clock className="h-6 w-6 text-primary" />
+                                    <div>
+                                        {showInDays && <p className="text-sm font-medium leading-none">Dans</p>}
+                                        <p className="text-lg font-bold">{daysRemaining}</p>
+                                    </div>
                                 </div>
-                            </div>
-                        }
+                            }
+                        </Suspense>
                         {eventType && eventTypeDiv}
                     </div>
                 }

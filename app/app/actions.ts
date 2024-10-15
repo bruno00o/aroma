@@ -39,12 +39,14 @@ function getErrorMessage(error: unknown) {
 
 function setAuthCookie(token: string, model: RecordModel) {
     const cookie = JSON.stringify({ token, model });
+    const expirationDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
     cookies().set('pb_auth', cookie, {
         secure: true,
         path: '/',
         sameSite: 'strict',
         httpOnly: true,
-        expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // TODO: check if works
+        expires: expirationDate
     });
 }
 

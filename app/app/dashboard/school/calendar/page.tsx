@@ -116,23 +116,33 @@ export default function CalendarTimetable() {
                 <div
                     className={`grid grid-cols-1 gap-4 items-start ${weekDays.length === 5 ? 'xl:grid-cols-5' : ''} ${weekDays.length === 6 ? 'xl:grid-cols-6' : ''} ${weekDays.length === 7 ? 'xl:grid-cols-7' : ''}`}
                 >
-                    {weekDays.map((day) => (
-                        <Card key={day} className="flex flex-col" data-date={getEventsForDay(day)[0]?.start.toDateString()}>
-                            <CardHeader className="bg-primary text-primary-foreground rounded-t-lg px-6 py-3">
-                                <CardTitle className="text-xl font-bold flex items-center gap-4">
-                                    {day}
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-2 space-y-2">
-                                {getEventsForDay(day).length === 0 && (
-                                    <p className="text-center text-lg font-medium">Aucun cours</p>
-                                )}
-                                {getEventsForDay(day).map((event, index) => (
-                                    <SchoolEventCard key={index} event={event} />
-                                ))}
-                            </CardContent>
-                        </Card>
-                    ))}
+                    {weekDays.map((day) => {
+                        const events = getEventsForDay(day)
+                        return (
+                            <Card key={day} className="flex flex-col" data-date={events[0]?.start.toDateString()}>
+                                <CardHeader className="bg-primary text-primary-foreground rounded-t-lg px-6 py-3">
+                                    <CardTitle>
+                                        <div className="flex items-baseline gap-2 justify-between">
+                                            <span className="text-xl font-bold">{day}</span>
+                                            {events.length > 0 && (
+                                                <span className="text-sm font-medium text-[#dddddd]">
+                                                    ({events[0].start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {events[events.length - 1].end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})
+                                                </span>
+                                            )}
+                                        </div>
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="p-2 space-y-2">
+                                    {events.length === 0 && (
+                                        <p className="text-center text-lg font-medium">Aucun cours</p>
+                                    )}
+                                    {events.map((event, index) => (
+                                        <SchoolEventCard key={index} event={event} />
+                                    ))}
+                                </CardContent>
+                            </Card>
+                        )
+                    })}
                 </div>
             ) : (
                 <div className="flex justify-center items-center h-96">

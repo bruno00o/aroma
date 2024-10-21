@@ -30,7 +30,7 @@ export function InfoCard({ title, content, date, isLive = false, showRemaining, 
             const daysDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
             const hoursDiff = Math.floor((timeDiff % (1000 * 3600 * 24)) / (1000 * 3600));
             const minutesDiff = Math.floor((timeDiff % (1000 * 3600)) / (1000 * 60));
-        
+
             if (daysDiff < 0 || (daysDiff === 0 && hoursDiff < 0)) {
                 setDaysRemaining("Passé");
                 setShowInDays(false);
@@ -95,11 +95,19 @@ export function InfoCard({ title, content, date, isLive = false, showRemaining, 
                 </CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
-                {(!date && calendarSchoolEvent) && <SchoolEventCard event={calendarSchoolEvent} />}
+                {(!date && calendarSchoolEvent) && (
+                    <Suspense>
+                        <SchoolEventCard event={calendarSchoolEvent} />
+                    </Suspense>
+                )}
 
                 {(date) &&
                     <div className="space-y-6">
-                        {calendarSchoolEvent && <SchoolEventCard event={calendarSchoolEvent} />}
+                        {calendarSchoolEvent && (
+                            <Suspense>
+                                <SchoolEventCard event={calendarSchoolEvent} />
+                            </Suspense>
+                        )}
 
                         <div className="flex items-center space-x-4">
                             <CalendarDays className="h-6 w-6 text-primary" />

@@ -31,7 +31,6 @@ function getErrorMessage(error: unknown) {
         }
 
         const errorData = error.data?.data;
-        console.log(errorData);
         if (errorData && Object.keys(errorData).length) {
             const [firstField] = Object.keys(errorData);
             const firstErrorCode = errorData[firstField]?.code;
@@ -176,8 +175,6 @@ export async function postNewCalendar(_currentState: unknown, formData: FormData
     pb.authStore.save(token, model)
 
     const students = [model.id];
-
-    console.log('blblbl', { name, url, students });
 
     try {
         await pb.collection('calendars').create({ name, url, students });

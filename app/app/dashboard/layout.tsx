@@ -27,8 +27,6 @@ export default async function RootLayout({
     const apprenticeCalendar = initialCalendars.find(cal => cal.apprentice);
     const mergedNonApprenticeCalendars = calendarsWithEvents.length !== 0 ? mergeCalendars(calendarsWithEvents) : null;
 
-    console.log(mergedNonApprenticeCalendars);
-
     const preCalculatedData = {
         mergedCalendars: mergedNonApprenticeCalendars || null,
         currentCourse: mergedNonApprenticeCalendars ? calculateCurrentCourse(mergedNonApprenticeCalendars) : null,

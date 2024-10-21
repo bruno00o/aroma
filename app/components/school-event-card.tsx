@@ -1,5 +1,3 @@
-'use client'
-
 import { CalendarSchoolEvent } from "@/types";
 import {
     Card,
@@ -8,9 +6,10 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
-import Link from "next/link";
-import { usePathname } from 'next/navigation';
 import { cn } from "@/lib/utils";
+import dynamic from 'next/dynamic'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation';
 
 function getBackgroundColor(event: CalendarSchoolEvent) {
     if (event.name.toLowerCase().includes('cm')) {
@@ -24,9 +23,18 @@ function getBackgroundColor(event: CalendarSchoolEvent) {
     }
 }
 
+function formatDate(date: Date) {
+    return date.toLocaleString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        timeZone: 'UTC'  // Assurez-vous que c'est le bon fuseau horaire
+    });
+}
+
 export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
-    const pathname = usePathname();
-    const isCalendarPage = pathname === '/dashboard/school/calendar';
     const formattedDate = event.start.toISOString().split('T')[0];
 
     const Content = (
@@ -37,9 +45,8 @@ export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
                 </CardTitle>
                 <CardDescription className="flex flex-col">
                     <span className="font-semibold text-sm">
-                        {event.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {event.end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {formatDate(event.start)} - {formatDate(event.end)}
                     </span>
-                    <span>{event.start.toLocaleDateString()}</span>
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col">
@@ -49,13 +56,24 @@ export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
         </Card>
     );
 
+    return (
+        <ClientSideLink formattedDate={formattedDate}>
+            {Content}
+        </ClientSideLink>
+    );
+}
+
+const ClientSideLink = dynamic(() => Promise.resolve(({ children, formattedDate }: { children: React.ReactNode, formattedDate: string }) => {
+    const pathname = usePathname();
+    const isCalendarPage = pathname === '/dashboard/school/calendar';
+
     if (isCalendarPage) {
-        return Content;
+        return <>{children}</>;
     }
 
     return (
         <Link href={`/dashboard/school/calendar?date=${formattedDate}`}>
-            {Content}
+            {children}
         </Link>
     );
-}
+}), { ssr: false });

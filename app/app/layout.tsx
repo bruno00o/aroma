@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from 'next/font/google'
+import { CSPostHogProvider } from './providers'
 import "./globals.css";
 
 const inter = Inter({
@@ -19,11 +20,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="light">
-      <body
-        className={`${inter.className} antialiased`}
-      >
-        {children}
-      </body>
+      <CSPostHogProvider>
+        <body className={`${inter.className} antialiased`}>
+          {children}
+        </body>
+      </CSPostHogProvider>
     </html>
   );
 }

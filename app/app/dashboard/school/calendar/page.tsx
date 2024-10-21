@@ -3,14 +3,17 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useCalendars } from "../../contexts/calendars-context"
 import { weekSchoolEvents } from "../../utils/calendar-utils"
-import { SchoolEventCard } from "@/components/school-event-card"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSearchParams } from 'next/navigation'
+import dynamic from 'next/dynamic'
+
 
 export default function CalendarTimetable() {
+    const SchoolEventCard = dynamic(() => import('@/components/school-event-card').then(mod => mod.SchoolEventCard), { suspense: true, ssr: false })
+    
     const searchParams = useSearchParams()
 
     const queryDate = searchParams.get('date')

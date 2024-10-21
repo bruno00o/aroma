@@ -5,7 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useState, useEffect, Suspense } from "react"
 import { CalendarApprenticeEventType, CalendarSchoolEvent } from "@/types";
 import { formatApprenticeDayEvent } from "@/app/dashboard/utils/calendar-utils";
-import { SchoolEventCard } from "./school-event-card";
+import dynamic from "next/dynamic";
+import { Skeleton } from "./ui/skeleton";
+
+const SchoolEventCard = dynamic(() => import('@/components/school-event-card').then(mod => mod.SchoolEventCard), {
+    loading: () => <Skeleton className="h-52" />,
+    ssr: false
+})
 
 interface InfoCardProps {
     title: string;
@@ -18,6 +24,7 @@ interface InfoCardProps {
 }
 
 export function InfoCard({ title, content, date, isLive = false, showRemaining, eventType, calendarSchoolEvent }: InfoCardProps) {
+
     const [daysRemaining, setDaysRemaining] = useState("")
     const [showInDays, setShowInDays] = useState(true)
     const [eventTypeDiv, setEventTypeDiv] = useState<JSX.Element>()

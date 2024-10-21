@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react'
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useCalendars } from "../../contexts/calendars-context"
 import { weekSchoolEvents } from "../../utils/calendar-utils"
 import { SchoolEventCard } from "@/components/school-event-card"
@@ -136,11 +136,9 @@ export default function CalendarTimetable() {
                                     {events.length === 0 && (
                                         <p className="text-center text-lg font-medium">Aucun cours</p>
                                     )}
-                                    <Suspense>
-                                        {events.map((event, index) => (
-                                            <SchoolEventCard key={index} event={event} />
-                                        ))}
-                                    </Suspense>
+                                    {events.map((event, index) => (
+                                        <SchoolEventCard key={index} event={event} />
+                                    ))}
                                 </CardContent>
                             </Card>
                         )

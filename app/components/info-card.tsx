@@ -96,17 +96,13 @@ export function InfoCard({ title, content, date, isLive = false, showRemaining, 
             </CardHeader>
             <CardContent className="pt-6">
                 {(!date && calendarSchoolEvent) && (
-                    <Suspense>
-                        <SchoolEventCard event={calendarSchoolEvent} />
-                    </Suspense>
+                    <SchoolEventCard event={calendarSchoolEvent} />
                 )}
 
                 {(date) &&
                     <div className="space-y-6">
                         {calendarSchoolEvent && (
-                            <Suspense>
-                                <SchoolEventCard event={calendarSchoolEvent} />
-                            </Suspense>
+                            <SchoolEventCard event={calendarSchoolEvent} />
                         )}
 
                         <div className="flex items-center space-x-4">

@@ -1,3 +1,5 @@
+'use client'
+
 import { CalendarSchoolEvent } from "@/types";
 import {
     Card,
@@ -8,7 +10,6 @@ import {
 } from "@/components/ui/card"
 import Link from "next/link";
 import { usePathname } from 'next/navigation';
-import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 
 function getBackgroundColor(event: CalendarSchoolEvent) {
@@ -34,14 +35,12 @@ export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
                 <CardTitle className="text-xl">
                     {event.name}
                 </CardTitle>
-                <Suspense>
-                    <CardDescription className="flex flex-col">
-                        <span className="font-semibold text-sm">
-                            {event.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {event.end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                        <span>{event.start.toLocaleDateString()}</span>
-                    </CardDescription>
-                </Suspense>
+                <CardDescription className="flex flex-col">
+                    <span className="font-semibold text-sm">
+                        {event.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {event.end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                    <span>{event.start.toLocaleDateString()}</span>
+                </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col">
                 <span>{event.teacher}</span>

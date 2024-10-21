@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
-import { fetchUserCalendars } from "../actions";
-import { DashboardHeader } from "./dashboard-header";
-import { CalendarsProvider } from "./contexts/calendars-context";
-import { mergeCalendars, calculateCurrentCourse, calculateNextCourse, calculateCurrentPeriod, calculateNextCompanyDay, calculateNextSchoolDay } from "./utils/calendar-utils";
-import { Suspense } from "react";
+import { fetchUserCalendars } from "../lib/actions";
+import {
+    mergeCalendars,
+    calculateCurrentCourse,
+    calculateNextCourse,
+    calculateCurrentPeriod,
+    calculateNextCompanyDay,
+    calculateNextSchoolDay
+} from "./utils/calendar-utils";
+import { DashboardLayout } from "./components/dashboard-layout";
 
 export const metadata: Metadata = {
     title: "Dashboard",
@@ -17,46 +22,55 @@ export default async function RootLayout({
 }>) {
     const initialCalendars = await fetchUserCalendars();
     const isApprentice = initialCalendars.some(calendar => calendar.apprentice === true);
+    const calendarsWithEvents = initialCalendars.filter(cal => !cal.apprentice && cal.events && cal.events.length > 0);
 
-    const mergedNonApprenticeCalendars = mergeCalendars(initialCalendars.filter(cal => !cal.apprentice));
     const apprenticeCalendar = initialCalendars.find(cal => cal.apprentice);
+    const mergedNonApprenticeCalendars = calendarsWithEvents.length !== 0 ? mergeCalendars(calendarsWithEvents) : null;
 
-    const currentCourse = calculateCurrentCourse(mergedNonApprenticeCalendars);
-    const nextCourse = calculateNextCourse(mergedNonApprenticeCalendars);
-
-    let currentPeriod = null;
-    let nextCompanyDay = null;
-    let nextSchoolDay = null;
-
-    if (isApprentice && apprenticeCalendar) {
-        currentPeriod = calculateCurrentPeriod(apprenticeCalendar);
-        nextCompanyDay = calculateNextCompanyDay(apprenticeCalendar);
-        nextSchoolDay = calculateNextSchoolDay(apprenticeCalendar);
-    }
+    console.log(mergedNonApprenticeCalendars);
 
     const preCalculatedData = {
-        mergedCalendars: mergedNonApprenticeCalendars,
-        currentCourse,
-        nextCourse,
-        currentPeriod,
-        nextCompanyDay,
-        nextSchoolDay,
+        mergedCalendars: mergedNonApprenticeCalendars || null,
+        currentCourse: mergedNonApprenticeCalendars ? calculateCurrentCourse(mergedNonApprenticeCalendars) : null,
+        nextCourse: mergedNonApprenticeCalendars ? calculateNextCourse(mergedNonApprenticeCalendars) : null,
+        currentPeriod: isApprentice && apprenticeCalendar ? calculateCurrentPeriod(apprenticeCalendar) : null,
+        nextCompanyDay: isApprentice && apprenticeCalendar ? calculateNextCompanyDay(apprenticeCalendar) : null,
+        nextSchoolDay: isApprentice && apprenticeCalendar ? calculateNextSchoolDay(apprenticeCalendar) : null,
     };
 
+    if (mergedNonApprenticeCalendars === null || calendarsWithEvents.length === 0) {
+        return (
+            <DashboardLayout
+                initialCalendars={[]}
+                preCalculatedData={preCalculatedData}
+                isApprentice={isApprentice}
+                emptyStateMessage="Aucun événement trouvé dans tes calendriers"
+            >
+                {children}
+            </DashboardLayout>
+        );
+    }
+
+    if (mergedNonApprenticeCalendars.events[2].length === 0) {
+        return (
+            <DashboardLayout
+                initialCalendars={[]}
+                preCalculatedData={preCalculatedData}
+                isApprentice={isApprentice}
+                emptyStateMessage="Aucun événement trouvé après la fusion de tes calendriers"
+            >
+                {children}
+            </DashboardLayout>
+        );
+    }
+
     return (
-        <CalendarsProvider
-            calendars={initialCalendars}
+        <DashboardLayout
+            initialCalendars={initialCalendars}
             preCalculatedData={preCalculatedData}
             isApprentice={isApprentice}
         >
-            <div className="flex min-h-screen w-full flex-col">
-                <Suspense>
-                    <DashboardHeader isApprentice={isApprentice} />
-                    <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
-                        {children}
-                    </main>
-                </Suspense>
-            </div>
-        </CalendarsProvider>
+            {children}
+        </DashboardLayout>
     );
 }

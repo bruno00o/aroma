@@ -1,7 +1,6 @@
 'use client'
 
 import Link from "next/link"
-import { useForgotForm } from "./use-forgot-form"
 import { ForgotFormFields } from "./forgot-form-fields"
 import { ForgotFormButtons } from "./forgot-form-buttons"
 import { ForgotFormAlerts } from "./forgot-form-alerts"
@@ -12,9 +11,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { useFormState, useFormStatus } from 'react-dom'
+import { forgotPassword } from "@/app/lib/actions"
 
 export default function ForgotForm() {
-  const { handleSubmit, error, success, loading } = useForgotForm()
+  const [result, dispacth] = useFormState(forgotPassword, undefined)
+  const { pending } = useFormStatus()
 
   return (
     <Card className="mx-auto max-w-sm">
@@ -25,10 +27,10 @@ export default function ForgotForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="grid gap-4">
+        <form action={dispacth} className="grid gap-4">
           <ForgotFormFields />
-          <ForgotFormButtons loading={loading} />
-          <ForgotFormAlerts error={error} success={success} />
+          <ForgotFormButtons loading={pending} />
+          {result && <ForgotFormAlerts result={result} />}
         </form>
         <div className="mt-4 text-center text-sm">
           Tu te souviens de ton mot de passe ?{" "} <br />

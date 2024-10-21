@@ -1,7 +1,6 @@
 'use client'
 
 import Link from "next/link"
-import { useLoginForm } from "./use-login-form"
 import { LoginFormFields } from "./login-form-fields"
 import { LoginFormButtons } from "./login-form-buttons"
 import { LoginFormAlerts } from "./login-form-alerts"
@@ -12,9 +11,21 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { useFormState, useFormStatus } from 'react-dom'
+import { login } from "@/app/lib/actions"
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
 export default function LoginForm() {
-  const { handleSubmit, error, success, loading } = useLoginForm()
+  const router = useRouter()
+  const [result, dispacth] = useFormState(login, undefined)
+  const { pending } = useFormStatus()
+
+  useEffect(() => {
+    if (result?.success) {
+      router.push('/dashboard')
+    }
+  }, [result, router])
 
   return (
     <Card className="mx-auto max-w-sm">
@@ -25,10 +36,10 @@ export default function LoginForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="grid gap-4">
+        <form action={dispacth} className="grid gap-4">
           <LoginFormFields />
-          <LoginFormButtons loading={loading} />
-          <LoginFormAlerts error={error} success={success} />
+          <LoginFormButtons loading={pending} />
+          {result && <LoginFormAlerts result={result} />}
         </form>
         <div className="mt-4 text-center text-sm">
           Pas encore de compte ?{" "}

@@ -25,7 +25,7 @@ export default function CalendarTimetable() {
     const containerRef = useRef<HTMLDivElement>(null)
 
     const weekEvents = useMemo(() => {
-        return weekSchoolEvents(mergedCalendars, selectedDate)
+        return weekSchoolEvents(mergedCalendars!, selectedDate)
     }, [mergedCalendars, selectedDate])
 
     useEffect(() => {
@@ -76,7 +76,7 @@ export default function CalendarTimetable() {
             if (dayElement) {
                 const offset = 72;
                 const elementPosition = dayElement.getBoundingClientRect().top;
-                const offsetPosition = elementPosition + window.pageYOffset - offset;
+                const offsetPosition = elementPosition + window.scrollY - offset;
 
                 window.scrollTo({
                     top: offsetPosition,

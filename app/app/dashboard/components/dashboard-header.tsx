@@ -8,9 +8,9 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { NavContent } from "./nav-content";
-import { logout } from "../actions";
+import { logout } from "@/app/lib/actions";
 
-export function DashboardHeader({ isApprentice }: { isApprentice: boolean }) {
+export function DashboardHeader({ isApprentice = false }: { isApprentice?: boolean }) {
     return (
         <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
             <nav className="hidden flex-col gap-2 text-lg font-medium md:flex md:flex-row md:items-center md:gap-1 md:text-sm lg:gap-2">

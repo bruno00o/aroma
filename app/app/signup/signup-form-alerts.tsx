@@ -6,29 +6,24 @@ import {
   AlertTitle,
 } from "@/components/ui/alert"
 
-interface SignupFormAlertsProps {
-  error: string | null
-  success: string | null
-}
-
-export function SignupFormAlerts({ error, success }: SignupFormAlertsProps) {
+export function SignupFormAlerts({ result }: { result: { success: boolean, message: string } }) {
   return (
     <>
-      {error &&
+      {!result.success &&
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Erreur</AlertTitle>
           <AlertDescription>
-            {error}
+            {result.message}
           </AlertDescription>
         </Alert>
       }
-      {success &&
+      {result.success &&
         <Alert variant="default">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Succès</AlertTitle>
           <AlertDescription>
-            {success}
+            {result.message}
             <br />
             <Link href="/login" className="underline">
               Connecte-toi

@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import { usePathname } from 'next/navigation';
 import { Suspense } from "react";
+import { cn } from "@/lib/utils";
 
 function getBackgroundColor(event: CalendarSchoolEvent) {
     if (event.name.toLowerCase().includes('cm')) {
@@ -28,7 +29,7 @@ export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
     const formattedDate = event.start.toISOString().split('T')[0];
 
     const Content = (
-        <Card className={getBackgroundColor(event)}>
+        <Card className={cn(getBackgroundColor(event), 'text-[#0D0D0D]')}>
             <CardHeader className="pb-2">
                 <CardTitle className="text-xl">
                     {event.name}

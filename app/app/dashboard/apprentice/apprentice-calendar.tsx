@@ -59,9 +59,9 @@ export default function ApprenticeCalendar({ apprenticeCalendar }: { apprenticeC
   }
 
   const modifiersStyles = {
-    school: { backgroundColor: '#ccf2ff' },
-    apprentice: { backgroundColor: '#ccffcc' },
-    holidays: { backgroundColor: '#ffcccb' },
+    school: { backgroundColor: '#ccf2ff', color: '#0D0D0D' },
+    apprentice: { backgroundColor: '#ccffcc', color: '#0D0D0D' },
+    holidays: { backgroundColor: '#ffcccb', color: '#0D0D0D' },
   }
 
   return (

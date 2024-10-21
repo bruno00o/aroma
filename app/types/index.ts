@@ -76,3 +76,12 @@ export interface WeekSchoolEvents {
     saturday: CalendarSchoolEvent[];
     sunday: CalendarSchoolEvent[];
 }
+
+export interface PreCalculatedData {
+    mergedCalendars: Calendar | null;
+    currentCourse: CalendarSchoolEvent | null;
+    nextCourse: CalendarSchoolEvent | null;
+    currentPeriod: CalendarApprenticeEventType | null;
+    nextCompanyDay: Date | null;
+    nextSchoolDay: Date | null;
+}

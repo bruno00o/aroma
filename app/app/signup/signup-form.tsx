@@ -1,7 +1,6 @@
 'use client'
 
 import Link from "next/link"
-import { useSignupForm } from "./use-signup-form"
 import { SignupFormFields } from "./signup-form-fields"
 import { SignupFormButtons } from "./signup-form-buttons"
 import { SignupFormAlerts } from "./signup-form-alerts"
@@ -12,9 +11,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { useFormState, useFormStatus } from 'react-dom'
+import { signup } from "@/app/lib/actions"
 
 export default function SignupForm() {
-  const { handleSubmit, error, success, loading } = useSignupForm()
+  const [result, dispacth] = useFormState(signup, undefined)
+  const { pending } = useFormStatus()
 
   return (
     <Card className="mx-auto max-w-sm">
@@ -25,10 +27,10 @@ export default function SignupForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="grid gap-4">
+        <form action={dispacth} className="grid gap-4">
           <SignupFormFields />
-          <SignupFormAlerts error={error} success={success} />
-          <SignupFormButtons loading={loading} />
+          {result && <SignupFormAlerts result={result} />}
+          <SignupFormButtons loading={pending} />
         </form>
         <div className="mt-4 text-center text-sm">
           Déjà un compte ?{" "}

@@ -1,19 +1,10 @@
 'use client'
 
 import React, { createContext, useContext, ReactNode } from "react";
-import { Calendar, CalendarApprenticeEventType, CalendarSchoolEvent } from "@/types";
-
-interface PreCalculatedData {
-    mergedCalendars: Calendar;
-    currentCourse: CalendarSchoolEvent | null;
-    nextCourse: CalendarSchoolEvent | null;
-    currentPeriod: CalendarApprenticeEventType | null;
-    nextCompanyDay: Date | null;
-    nextSchoolDay: Date | null;
-}
+import { Calendar, PreCalculatedData } from "@/types";
 
 interface CalendarsContextType {
-    calendars: Calendar[];
+    calendars: Calendar[] | [];
     preCalculatedData: PreCalculatedData;
     isApprentice: boolean;
 }
@@ -29,13 +20,18 @@ export function useCalendars() {
 }
 
 interface CalendarsProviderProps {
-    calendars: Calendar[];
+    calendars: Calendar[] | [];
     preCalculatedData: PreCalculatedData;
     isApprentice: boolean;
     children: ReactNode;
 }
 
-export function CalendarsProvider({ calendars, preCalculatedData, isApprentice, children }: CalendarsProviderProps) {
+export function CalendarsProvider({ 
+    calendars, 
+    preCalculatedData, 
+    isApprentice, 
+    children 
+}: CalendarsProviderProps) {
     return (
         <CalendarsContext.Provider value={{ calendars, preCalculatedData, isApprentice }}>
             {children}

@@ -11,10 +11,14 @@ function codeToMessage(code: string) {
     switch (code) {
         case 'validation_invalid_email':
             return "L'adresse email n'est pas valide ou déjà utilisée";
+        case 'validation_invalid_username':
+            return "Ce nom d'utilisateur est déjà utilisé";
         case 'validation_required':
             return "Ce champ est obligatoire";
         case 'validation_length_out_of_range':
             return "Le mot de passe doit contenir entre 8 et 72 caractères";
+        case 'validation_invalid_url':
+            return "L'url n'est pas valide";
         default:
             return "Une erreur s'est produite";
     }
@@ -27,6 +31,7 @@ function getErrorMessage(error: unknown) {
         }
 
         const errorData = error.data?.data;
+        console.log(errorData);
         if (errorData && Object.keys(errorData).length) {
             const [firstField] = Object.keys(errorData);
             const firstErrorCode = errorData[firstField]?.code;
@@ -50,7 +55,7 @@ function setAuthCookie(token: string, model: RecordModel) {
     });
 }
 
-export async function login(formData: FormData): Promise<{ success: boolean, message: string }> {
+export async function login(_currentState: unknown, formData: FormData): Promise<{ success: boolean, message: string }> {
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
 
@@ -64,7 +69,7 @@ export async function login(formData: FormData): Promise<{ success: boolean, mes
     return { success: true, message: 'Connexion réussie' };
 }
 
-export async function signup(formData: FormData): Promise<{ success: boolean, message: string }> {
+export async function signup(_currentState: unknown, formData: FormData): Promise<{ success: boolean, message: string }> {
     const firstName = formData.get('first-name') as string;
     const lastName = formData.get('last-name') as string;
     const username = formData.get('username') as string;
@@ -97,7 +102,7 @@ export async function logout() {
     redirect('/');
 }
 
-export async function forgotPassword(formData: FormData): Promise<{ success: boolean, message: string }> {
+export async function forgotPassword(_currentState: unknown, formData: FormData): Promise<{ success: boolean, message: string }> {
     const email = formData.get('email') as string;
 
     try {
@@ -126,4 +131,77 @@ export async function fetchUserCalendars(): Promise<Calendar[]> {
     }
 
     return [];
+}
+
+export async function updateProfile(_currentState: unknown, formData: FormData): Promise<{ success: boolean, message: string, data?: { username: string, first_name: string, name: string } }> {
+    const username = formData.get('username') as string;
+    const firstName = formData.get('first_name') as string;
+    const name = formData.get('name') as string;
+
+    const data = {
+        username,
+        first_name: firstName,
+        name
+    };
+
+    const cookie = cookies().get('pb_auth');
+    if (!cookie) {
+        return { success: false, message: 'Tu n\'es pas connecté' };
+    }
+
+    const { token, model } = JSON.parse(cookie.value);
+    pb.authStore.save(token, model)
+
+    try {
+        const newModel = await pb.collection('users').update(model.id, data);
+        pb.authStore.save(token, newModel);
+        setAuthCookie(token, newModel);
+        return { success: true, message: 'Profil mis à jour', data };
+    } catch (error) {
+        console.error(error);
+        return { success: false, message: getErrorMessage(error) };
+    }
+}
+
+export async function postNewCalendar(_currentState: unknown, formData: FormData): Promise<{ success: boolean, message: string }> {
+    const name = formData.get('name') as string;
+    const url = formData.get('url') as string;
+
+    const cookie = cookies().get('pb_auth');
+    if (!cookie) {
+        return { success: false, message: 'Tu n\'es pas connecté' };
+    }
+
+    const { token, model } = JSON.parse(cookie.value);
+    pb.authStore.save(token, model)
+
+    const students = [model.id];
+
+    console.log('blblbl', { name, url, students });
+
+    try {
+        await pb.collection('calendars').create({ name, url, students });
+        return { success: true, message: 'Calendrier créé' };
+    } catch (error) {
+        console.error(error);
+        return { success: false, message: getErrorMessage(error) };
+    }
+}
+
+export async function deleteCalendar(id: string, students: string[]) {
+    const cookie = cookies().get('pb_auth');
+    if (!cookie) {
+        return { success: false, message: 'Tu n\'es pas connecté' };
+    }
+
+    const { token, model } = JSON.parse(cookie.value);
+    pb.authStore.save(token, model)
+
+    const studentsUpdated = students.filter(student => student !== model.id);
+
+    try {
+        await pb.collection('calendars').update(id, { students: studentsUpdated });
+    } catch (error) {
+        console.error(error);
+    }
 }

@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
   
       - name: 🔜 Build Next.js Image
-        run: docker build -t ${{ env.REGISTRY }}/${{ github.actor }}/${{ env.NEXT_JS_IMAGE_NAME }}:${{ env.TAG }} -f ./app/Dockerfile ./app
+        run: docker build --build-arg POSTHOG_HOST=${{ secrets.POSTHOG_HOST }} --build-arg POSTHOG_KEY=${{ secrets.POSTHOG_KEY }} -t ${{ env.REGISTRY }}/${{ github.actor }}/${{ env.NEXT_JS_IMAGE_NAME }}:${{ env.TAG }} -f ./app/Dockerfile ./app
   
       - name: 🏢 Build Pocketbase Image
         run: docker build -t ${{ env.REGISTRY }}/${{ github.actor }}/${{ env.POCKETBASE_IMAGE_NAME }}:${{ env.TAG }} -f ./pocketbase/Dockerfile ./pocketbase

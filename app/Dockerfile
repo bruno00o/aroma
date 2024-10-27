@@ -27,6 +27,12 @@ COPY . .
 # Uncomment the following line in case you want to disable telemetry during the build.
 ENV NEXT_TELEMETRY_DISABLED=1
 
+ARG POSTHOG_HOST
+ARG POSTHOG_KEY
+
+ENV NEXT_PUBLIC_POSTHOG_HOST=$POSTHOG_HOST
+ENV NEXT_PUBLIC_POSTHOG_KEY=$POSTHOG_KEY
+
 RUN \
   if [ -f yarn.lock ]; then yarn run build; \
   elif [ -f package-lock.json ]; then npm run build; \

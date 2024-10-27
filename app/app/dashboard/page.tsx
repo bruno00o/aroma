@@ -11,18 +11,18 @@ export default function Dashboard() {
         <div className="mx-auto flex w-full flex-col flex-wrap items-start justify-center gap-6 sm:flex-row">
             <div className="grid w-full gap-6 sm:grid-cols-2 lg:max-w-[22rem] lg:grid-cols-1 xl:max-w-[25rem]">
                 {currentCourse && (
-                    <InfoCard 
-                        title="Cours actuel" 
-                        calendarSchoolEvent={currentCourse} 
-                        isLive 
+                    <InfoCard
+                        title="Cours actuel"
+                        calendarSchoolEvent={currentCourse}
+                        isLive
                     />
                 )}
                 {nextCourse && (
-                    <InfoCard 
-                        title="Prochain cours" 
-                        calendarSchoolEvent={nextCourse} 
-                        date={nextCourse.start} 
-                        showRemaining 
+                    <InfoCard
+                        title="Prochain cours"
+                        calendarSchoolEvent={nextCourse}
+                        date={nextCourse.start}
+                        showRemaining
                     />
                 )}
             </div>
@@ -30,25 +30,25 @@ export default function Dashboard() {
             {isApprentice && (
                 <div className="grid w-full gap-6 sm:grid-cols-2 lg:max-w-[22rem] lg:grid-cols-1 xl:max-w-[25rem]">
                     {currentPeriod && (
-                        <InfoCard 
-                            title="Aujourd'hui" 
-                            eventType={currentPeriod} 
-                            date={new Date()} 
-                            isLive 
+                        <InfoCard
+                            title="Aujourd'hui"
+                            eventType={currentPeriod}
+                            date={new Date()}
+                            isLive
                         />
                     )}
                     {nextCompanyDay && (
-                        <InfoCard 
-                            title="Prochain jour en entreprise" 
-                            date={nextCompanyDay} 
-                            showRemaining 
+                        <InfoCard
+                            title="Prochain jour en entreprise"
+                            date={nextCompanyDay}
+                            showRemaining
                         />
                     )}
                     {nextSchoolDay && (
-                        <InfoCard 
-                            title="Prochain jour à l'école" 
-                            date={nextSchoolDay} 
-                            showRemaining 
+                        <InfoCard
+                            title="Prochain jour à l'école"
+                            date={nextSchoolDay}
+                            showRemaining
                         />
                     )}
                 </div>

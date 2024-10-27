@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { GlobalSettings } from "./components/global-settings";
+import InstallPrompt from "./components/install-app";
 
 export default function Settings() {
     const cookie = cookies().get('pb_auth');
@@ -24,6 +25,7 @@ export default function Settings() {
                     </div>
                 </CardContent>
             </Card> */}
+            <InstallPrompt />
             <GlobalSettings model={model} />
             {/* <Card>
                 <CardHeader>

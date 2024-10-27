@@ -80,14 +80,14 @@ export default function InstallPrompt() {
                         <p>
                             Pour installer l&apos;application Aroma sur ton appareil iOS, suis les étapes suivantes :
                         </p>
-                        <ol className="list-decimal space-y-1">
-                            <li className="flex items-center gap-2">
-                                <span>1. Clique sur le bouton de partage</span>
-                                <Share className="w-4 h-4" />
+                        <ol className="list-decimal list-inside space-y-1">
+                            <li>
+                                <span>Clique sur le bouton de partage</span>
+                                <Share className="w-4 h-4 inline-block ml-1.5" />
                             </li>
-                            <li className="flex items-center gap-2">
-                                <span>2. Clique sur &quot;Ajouter à l&apos;écran d&apos;accueil&quot;</span>
-                                <Plus className="w-4 h-4" />
+                            <li>
+                                <span>Clique sur &quot;Ajouter à l&apos;écran d&apos;accueil&quot;</span>
+                                <Plus className="w-4 h-4 inline-block ml-1.5" />
                             </li>
                         </ol>
                     </div>

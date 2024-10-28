@@ -48,7 +48,7 @@ function setAuthCookie(token: string, model: RecordModel) {
     cookies().set('pb_auth', cookie, {
         secure: true,
         path: '/',
-        sameSite: 'strict',
+        sameSite: 'lax',
         httpOnly: true,
         expires: expirationDate
     });

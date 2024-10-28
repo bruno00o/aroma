@@ -6,19 +6,14 @@ export async function middleware(request: NextRequest) {
         const pb = new PocketBase(process.env.POCKETBASE_URL);
         const authCookie = request.cookies.get('pb_auth');
 
-        console.log('Cookie pb_auth:', authCookie?.value);
-
         if (!authCookie?.value) {
-            console.log('No auth cookie found');
             return request.nextUrl.pathname.startsWith('/dashboard')
                 ? NextResponse.redirect(new URL('/login', request.url))
                 : NextResponse.next();
         }
 
         const parsedAuth = JSON.parse(authCookie.value);
-        console.log('Parsed auth:', parsedAuth);
         pb.authStore.save(parsedAuth.token);
-        console.log('AuthStore valid:', pb.authStore.isValid);
 
         if (request.nextUrl.pathname.startsWith('/dashboard')) {
             if (!pb.authStore.isValid) {

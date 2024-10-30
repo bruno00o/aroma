@@ -44,6 +44,7 @@ onAfterBootstrap(() => {
 
 // every 3 hours
 cronAdd("processCalendars", "0 */3 * * *", () => {
+    const ICAL = require(`${__hooks}/ical-bundle.js`);
     const convertIcalToEvents = require(`${__hooks}/utils.js`).convertIcalToEvents;
 
     // get all the calendars

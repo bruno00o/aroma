@@ -2,32 +2,34 @@ type JCalPropertyType = 'text' | 'date-time' | 'integer';
 type JCalPropertyValue = string | number;
 type JCalProperty = [string, Record<string, unknown>, JCalPropertyType, JCalPropertyValue];
 
+type ApprenticeEventProperty =
+    | ['description', Record<string, unknown>, 'text', 'Cours' | 'Entreprise' | 'FERIE']
+    | ['dtend', Record<string, unknown>, 'date-time', string]
+    | ['dtstart', Record<string, unknown>, 'date-time', string]
+    | ['summary', Record<string, unknown>, 'text', string]
+    | ['uid', Record<string, unknown>, 'text', string];
+
+type CourseEventProperty =
+    | ['dtstamp', Record<string, unknown>, 'date-time', string]
+    | ['dtstart', Record<string, unknown>, 'date-time', string]
+    | ['dtend', Record<string, unknown>, 'date-time', string]
+    | ['summary', Record<string, unknown>, 'text', string]
+    | ['location', Record<string, unknown>, 'text', string]
+    | ['description', Record<string, unknown>, 'text', string]
+    | ['uid', Record<string, unknown>, 'text', string]
+    | ['created', Record<string, unknown>, 'date-time', string]
+    | ['last-modified', Record<string, unknown>, 'date-time', string]
+    | ['sequence', Record<string, unknown>, 'integer', number];
+
 type ApprenticeEvent = [
     'vevent',
-    [
-        ['description', Record<string, unknown>, 'text', 'Cours' | 'Entreprise' | 'FERIE'],
-        ['dtend', Record<string, unknown>, 'date-time', string],
-        ['dtstart', Record<string, unknown>, 'date-time', string],
-        ['summary', Record<string, unknown>, 'text', string],
-        ['uid', Record<string, unknown>, 'text', string]
-    ],
+    ApprenticeEventProperty[],
     []
 ];
 
 type CourseEvent = [
     'vevent',
-    [
-        ['dtstamp', Record<string, unknown>, 'date-time', string],
-        ['dtstart', Record<string, unknown>, 'date-time', string],
-        ['dtend', Record<string, unknown>, 'date-time', string],
-        ['summary', Record<string, unknown>, 'text', string],
-        ['location', Record<string, unknown>, 'text', string],
-        ['description', Record<string, unknown>, 'text', string],
-        ['uid', Record<string, unknown>, 'text', string],
-        ['created', Record<string, unknown>, 'date-time', string],
-        ['last-modified', Record<string, unknown>, 'date-time', string],
-        ['sequence', Record<string, unknown>, 'integer', number]
-    ],
+    CourseEventProperty[],
     []
 ];
 

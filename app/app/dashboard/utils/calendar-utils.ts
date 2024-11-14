@@ -1,16 +1,22 @@
-import { Calendar, CalendarApprenticeEvent, CalendarApprenticeEventType, CalendarEvent, CalendarSchoolEvent, WeekSchoolEvents } from '@/types';
+import ICAL from 'ical.js';
+import { Calendar, CalendarApprenticeEvent, CalendarApprenticeEventType, CalendarSchoolEvent, WeekSchoolEvents } from '@/types';
 
-function formatCalendarSchoolEvent(event: CalendarEvent): CalendarSchoolEvent {
-    const splitted = event[1][5]?.[3].trim().split('\n') || [];
-    const originalCalendar = splitted[0] || '';
-    const teacher = splitted[1] || '';
+function getICALComponent(calendar: Calendar): ICAL.Component {
+    return new ICAL.Component(calendar.events);
+}
+
+function formatCalendarSchoolEvent(vevent: ICAL.Component): CalendarSchoolEvent {
+    const event = new ICAL.Event(vevent);
+    const description = vevent.getFirstPropertyValue('description') as string;
+    const [originalCalendar = '', teacher = ''] = (description || '').trim().split('\n');
+
     return {
-        start: new Date(event[1][1][3]),
-        end: new Date(event[1][2][3]),
-        name: event[1][3][3],
+        start: event.startDate.toJSDate(),
+        end: event.endDate.toJSDate(),
+        name: event.summary,
         originalCalendar,
         teacher,
-        location: event[1][4][3]
+        location: vevent.getFirstPropertyValue('location') as string
     };
 }
 
@@ -23,85 +29,111 @@ export function formatApprenticeDayEvent(eventType: CalendarApprenticeEventType)
     }
 }
 
-export function findApprenticeDayEvent(date: Date, events: Calendar['events'][2]): CalendarApprenticeEvent | undefined {
-    const event = events.find(event => {
-        const dtstart = new Date(event[1][2][3]);
-        return dtstart.toDateString() === date.toDateString();
+export function findApprenticeDayEvent(date: Date, calendar: Calendar): CalendarApprenticeEvent | undefined {
+    const icalComponent = getICALComponent(calendar);
+    const vevents = icalComponent.getAllSubcomponents('vevent');
+    const event = vevents.find(vevent => {
+        const eventObj = new ICAL.Event(vevent);
+        return eventObj.startDate.toJSDate().toDateString() === date.toDateString();
     });
 
     if (!event) return undefined;
 
     return {
-        type: event[1][0][3] as CalendarApprenticeEventType,
-        start: new Date(event[1][2][3]),
-        end: new Date(event[1][1][3]),
-        description: event[1][3][3]
+        type: event.getFirstPropertyValue('description') as CalendarApprenticeEventType,
+        start: new ICAL.Event(event).startDate.toJSDate(),
+        end: new ICAL.Event(event).endDate.toJSDate(),
+        description: event.getFirstPropertyValue('summary') as string
     };
 }
 
-export function findNextApprenticeDayEvent(date: Date, events: Calendar['events'][2], eventType: CalendarApprenticeEventType): CalendarApprenticeEvent | undefined {
-    const filteredEvents = events.filter(e => e[1][0][3] === eventType);
+export function findNextApprenticeDayEvent(date: Date, calendar: Calendar, eventType: CalendarApprenticeEventType): CalendarApprenticeEvent | undefined {
+    const icalComponent = getICALComponent(calendar);
+    const vevents = icalComponent.getAllSubcomponents('vevent');
+    const filteredEvents = vevents.filter(e =>
+        e.getFirstPropertyValue('description') === eventType
+    );
+
     const nextEvent = filteredEvents.find(e => {
-        const dtstart = new Date(e[1][2][3]);
-        return dtstart > date;
+        const eventObj = new ICAL.Event(e);
+        return eventObj.startDate.toJSDate() > date;
     });
 
     if (!nextEvent) return undefined;
 
     return {
-        type: nextEvent[1][0][3] as CalendarApprenticeEventType,
-        start: new Date(nextEvent[1][2][3]),
-        end: new Date(nextEvent[1][1][3]),
-        description: nextEvent[1][3][3]
+        type: nextEvent.getFirstPropertyValue('description') as CalendarApprenticeEventType,
+        start: new ICAL.Event(nextEvent).startDate.toJSDate(),
+        end: new ICAL.Event(nextEvent).endDate.toJSDate(),
+        description: nextEvent.getFirstPropertyValue('summary') as string
     };
 }
 
 export function mergeCalendars(calendars: Calendar[]): Calendar {
-    const mergedEvents = calendars.flatMap(cal => cal.events[2]);
+    const icalComponents = calendars.map(cal => getICALComponent(cal));
 
-    mergedEvents.sort((a, b) => new Date(a[1][2][3]).getTime() - new Date(b[1][2][3]).getTime());
+    const mergedCalendar = new ICAL.Component(['vcalendar', [], []]);
+
+    const allEvents = icalComponents.flatMap(cal =>
+        cal.getAllSubcomponents('vevent')
+    );
+
+    allEvents.sort((a, b) => {
+        const dateA = new ICAL.Event(a).startDate.toJSDate().getTime();
+        const dateB = new ICAL.Event(b).startDate.toJSDate().getTime();
+        return dateA - dateB;
+    });
+
+    allEvents.forEach(event => {
+        mergedCalendar.addSubcomponent(event);
+    });
 
     return {
         ...calendars[0],
-        events: [
-            calendars[0].events[0],
-            calendars[0].events[1],
-            mergedEvents
-        ]
+        events: mergedCalendar.toJSON()
     };
 }
 
 export function calculateCurrentCourse(calendar: Calendar): CalendarSchoolEvent | null {
     const now = new Date();
-    const currentEvent = calendar.events[2].find(event => {
-        const start = new Date(event[1][1][3]);
-        const end = new Date(event[1][2][3]);
+    const icalComponent = getICALComponent(calendar);
+    const vevents = icalComponent.getAllSubcomponents('vevent');
+
+    const currentEvent = vevents.find(event => {
+        const icalEvent = new ICAL.Event(event);
+        const start = icalEvent.startDate.toJSDate();
+        const end = icalEvent.endDate.toJSDate();
         return now >= start && now < end;
     });
+
     return currentEvent ? formatCalendarSchoolEvent(currentEvent) : null;
 }
 
 export function calculateNextCourse(calendar: Calendar): CalendarSchoolEvent | null {
     const now = new Date();
-    const nextEvent = calendar.events[2].find(event => {
-        const start = new Date(event[1][1][3]);
-        return start > now;
+    const icalComponent = getICALComponent(calendar);
+    const vevents = icalComponent.getAllSubcomponents('vevent');
+
+    const nextEvent = vevents.find(event => {
+        const icalEvent = new ICAL.Event(event);
+        return icalEvent.startDate.toJSDate() > now;
     });
+
     return nextEvent ? formatCalendarSchoolEvent(nextEvent) : null;
 }
 
 export function calculateCurrentPeriod(calendar: Calendar): CalendarApprenticeEventType | null {
-    const event = findApprenticeDayEvent(new Date(), calendar.events[2]);
+    const event = findApprenticeDayEvent(new Date(), calendar);
     return event ? event.type : null;
 }
 
 export function calculateNextCompanyDay(calendar: Calendar): Date | null {
-    const event = findNextApprenticeDayEvent(new Date(), calendar.events[2], 'Entreprise');
+    const event = findNextApprenticeDayEvent(new Date(), calendar, 'Entreprise');
     return event ? event.start : null;
 }
 
 export function calculateNextSchoolDay(calendar: Calendar): Date | null {
-    const event = findNextApprenticeDayEvent(new Date(), calendar.events[2], 'Cours');
+    const event = findNextApprenticeDayEvent(new Date(), calendar, 'Cours');
     return event ? event.start : null;
 }
 
@@ -119,54 +151,32 @@ export function weekSchoolEvents(calendar: Calendar, date: Date = new Date()): W
     const currentWeekEnd = new Date(currentWeekStart);
     currentWeekEnd.setDate(currentWeekEnd.getDate() + 6);
 
-    /* const nextWeekStart = new Date(currentWeekStart);
-    nextWeekStart.setDate(nextWeekStart.getDate() + 7);
-    const nextWeekEnd = new Date(nextWeekStart);
-    nextWeekEnd.setDate(nextWeekEnd.getDate() + 6); */
-
-    const currentWeekEvents = calendar.events[2].filter(event => {
-        const start = new Date(event[1][1][3]);
+    const icalComponent = getICALComponent(calendar);
+    const vevents = icalComponent.getAllSubcomponents('vevent');
+    const weekEvents = vevents.filter(event => {
+        const icalEvent = new ICAL.Event(event);
+        const start = icalEvent.startDate.toJSDate();
         return start >= currentWeekStart && start <= currentWeekEnd;
     });
 
-    /* const nextWeekEvents = calendar.events[2].filter(event => {
-        const start = new Date(event[1][1][3]);
-        return start >= nextWeekStart && start <= nextWeekEnd;
-    }); */
-
-    const weekEvents = currentWeekEvents;
-    const weekStart = currentWeekStart;
-
-    const monday = [] as CalendarSchoolEvent[];
-    const tuesday = [] as CalendarSchoolEvent[];
-    const wednesday = [] as CalendarSchoolEvent[];
-    const thursday = [] as CalendarSchoolEvent[];
-    const friday = [] as CalendarSchoolEvent[];
-    const saturday = [] as CalendarSchoolEvent[];
-    const sunday = [] as CalendarSchoolEvent[];
+    const days = Array.from({ length: 7 }, () => [] as CalendarSchoolEvent[]);
 
     weekEvents.forEach(event => {
-        const start = new Date(event[1][1][3]);
+        const icalEvent = new ICAL.Event(event);
+        const start = icalEvent.startDate.toJSDate();
         const day = start.getDay();
-        switch (day) {
-            case 1: monday.push(formatCalendarSchoolEvent(event)); break;
-            case 2: tuesday.push(formatCalendarSchoolEvent(event)); break;
-            case 3: wednesday.push(formatCalendarSchoolEvent(event)); break;
-            case 4: thursday.push(formatCalendarSchoolEvent(event)); break;
-            case 5: friday.push(formatCalendarSchoolEvent(event)); break;
-            case 6: saturday.push(formatCalendarSchoolEvent(event)); break;
-            case 0: sunday.push(formatCalendarSchoolEvent(event)); break;
-        }
+        const index = day === 0 ? 6 : day - 1;
+        days[index].push(formatCalendarSchoolEvent(event));
     });
 
     return {
-        weekStart,
-        monday,
-        tuesday,
-        wednesday,
-        thursday,
-        friday,
-        saturday,
-        sunday
+        weekStart: currentWeekStart,
+        monday: days[0],
+        tuesday: days[1],
+        wednesday: days[2],
+        thursday: days[3],
+        friday: days[4],
+        saturday: days[5],
+        sunday: days[6]
     };
 }

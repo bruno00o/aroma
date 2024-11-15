@@ -113,7 +113,7 @@ export async function forgotPassword(_currentState: unknown, formData: FormData)
     return { success: true, message: `Un email de réinitialisation a été envoyé à ${email}` };
 }
 
-export async function fetchUserCalendars(): Promise<Calendar[]> {
+export async function fetchUserCalendars(userId?: string): Promise<Calendar[]> {
     const cookie = cookies().get('pb_auth');
     if (!cookie) {
         return [];
@@ -123,8 +123,11 @@ export async function fetchUserCalendars(): Promise<Calendar[]> {
     pb.authStore.save(token, model)
 
     try {
-        const data = await pb.collection('calendars').getFullList();
-        return data as Calendar[];
+        const data = await pb.collection('calendars').getList(1, 100, {
+            filter: pb.filter("students ~ {:id}", { id: userId ?? model.id }),
+            requestKey: userId ? 'friendCalendars' : 'userCalendars'
+        });
+        return data.items as Calendar[];
     } catch (error) {
         console.error(error);
     }
@@ -198,6 +201,95 @@ export async function deleteCalendar(id: string, students: string[]) {
 
     try {
         await pb.collection('calendars').update(id, { students: studentsUpdated });
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+export async function getFriends() {
+    const cookie = cookies().get('pb_auth');
+    if (!cookie) {
+        return [];
+    }
+
+    const { token, model } = JSON.parse(cookie.value);
+    pb.authStore.save(token, model)
+
+    try {
+        const data = await pb.collection('friendships').getFullList({ expand: 'receiver,sender' });
+        return data as RecordModel[];
+    } catch (error) {
+        console.error(error);
+    }
+
+    return [];
+}
+
+
+export async function friendRequest(receiver: string) {
+    const cookie = cookies().get('pb_auth');
+
+    if (!cookie) {
+        throw new Error('Tu n\'es pas connecté');
+    }
+
+    const { token, model } = JSON.parse(cookie.value);
+    pb.authStore.save(token, model);
+
+    const senderId = model.id;
+
+
+    const users = await pb.collection('users').getFullList();
+    const user = users.find(user => user.username === receiver);
+
+    if (!user || user === undefined) {
+        throw new Error('Utilisateur introuvable');
+    }
+
+    const data = {
+        "sender": senderId,
+        "receiver": user.id,
+        "status": "pending"
+    };
+
+    try {
+        const created = await pb.collection('friendships').create(data);
+        return await pb.collection('friendships').getOne(created.id, { expand: 'receiver,sender' });
+    } catch (error) {
+        console.error(error);
+        throw new Error('Une erreur est survenue');
+    }
+}
+
+export async function acceptFriendship(id: string) {
+    const cookie = cookies().get('pb_auth');
+
+    if (!cookie) {
+        throw new Error('Tu n\'es pas connecté');
+    }
+
+    const { token, model } = JSON.parse(cookie.value);
+    pb.authStore.save(token, model);
+
+    try {
+        await pb.collection('friendships').update(id, { status: 'accepted' });
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+export async function deleteFriendship(id: string) {
+    const cookie = cookies().get('pb_auth');
+
+    if (!cookie) {
+        throw new Error('Tu n\'es pas connecté');
+    }
+
+    const { token, model } = JSON.parse(cookie.value);
+    pb.authStore.save(token, model);
+
+    try {
+        await pb.collection('friendships').delete(id);
     } catch (error) {
         console.error(error);
     }

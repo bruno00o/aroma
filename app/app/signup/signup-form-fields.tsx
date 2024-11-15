@@ -7,11 +7,11 @@ export function SignupFormFields() {
       <div className="grid grid-cols-2 gap-4">
         <div className="grid gap-2">
           <Label htmlFor="first-name">Prénom</Label>
-          <Input id="first-name" name="first-name" placeholder="Shikamaru" required />
+          <Input id="first-name" name="first-name" placeholder="Prénom" required />
         </div>
         <div className="grid gap-2">
           <Label htmlFor="last-name">Nom</Label>
-          <Input id="last-name" name="last-name" placeholder="Nara" required />
+          <Input id="last-name" name="last-name" placeholder="Nom" required />
         </div>
       </div>
       <div className="grid gap-2">
@@ -19,7 +19,7 @@ export function SignupFormFields() {
         <Input
           id="username"
           name="username"
-          placeholder="shikamaru"
+          placeholder="Nom d'utilisateur"
           required
         />
       </div>
@@ -29,7 +29,7 @@ export function SignupFormFields() {
           id="email"
           name="email"
           type="email"
-          placeholder="shikamaru@konoha.com"
+          placeholder="mail@email.com"
           required
         />
       </div>

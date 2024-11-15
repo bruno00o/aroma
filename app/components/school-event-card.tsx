@@ -24,7 +24,7 @@ function getBackgroundColor(event: CalendarSchoolEvent) {
     }
 }
 
-export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
+export function SchoolEventCard({ event, linkEnable = true }: { event: CalendarSchoolEvent, linkEnable?: boolean }) {
     const pathname = usePathname();
     const isCalendarPage = pathname === '/dashboard/school/calendar';
     const formattedDate = event.start.toISOString().split('T')[0];
@@ -49,7 +49,7 @@ export function SchoolEventCard({ event }: { event: CalendarSchoolEvent }) {
         </Card>
     );
 
-    if (isCalendarPage) {
+    if (isCalendarPage || !linkEnable) {
         return Content;
     }
 

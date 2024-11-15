@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fetchUserCalendars } from "../lib/actions";
+import { fetchUserCalendars, getFriends } from "../lib/actions";
 import {
     mergeCalendars,
     calculateCurrentCourse,
@@ -9,6 +9,7 @@ import {
     calculateNextSchoolDay
 } from "./utils/calendar-utils";
 import { DashboardLayout } from "./components/dashboard-layout";
+import { cookies } from "next/headers";
 
 export const metadata: Metadata = {
     title: "Dashboard",
@@ -20,7 +21,16 @@ export default async function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
+    const pb_auth = cookies().get('pb_auth');
+    if (!pb_auth) {
+        return [];
+    }
+
+    const { model } = JSON.parse(pb_auth.value);
+    const userId = model.id;
+
     const initialCalendars = await fetchUserCalendars();
+    const friendships = await getFriends();
     const isApprentice = initialCalendars.some(calendar => calendar.apprentice === true);
     const calendarsWithEvents = initialCalendars.filter(cal => !cal.apprentice && cal.events && cal.events.length > 0);
 
@@ -36,6 +46,11 @@ export default async function RootLayout({
         nextSchoolDay: isApprentice && apprenticeCalendar ? calculateNextSchoolDay(apprenticeCalendar) : null,
     };
 
+    const acceptedFriends = friendships.filter(friendship => friendship.status === 'accepted' && (friendship.sender === userId));
+    const pendingFriends = friendships.filter(friendship => friendship.status === 'pending' && (friendship.sender === userId));
+    const requests = friendships.filter(friendship => friendship.status === 'pending' && (friendship.receiver === userId));
+    const acceptedBy = friendships.filter(friendship => friendship.status === 'accepted' && (friendship.receiver === userId));
+
     if (mergedNonApprenticeCalendars === null || calendarsWithEvents.length === 0) {
         return (
             <DashboardLayout
@@ -43,6 +58,10 @@ export default async function RootLayout({
                 preCalculatedData={preCalculatedData}
                 isApprentice={isApprentice}
                 emptyStateMessage="Aucun événement trouvé dans tes calendriers"
+                acceptedFriends={acceptedFriends}
+                pendingFriends={pendingFriends}
+                requests={requests}
+                acceptedBy={acceptedBy}
             >
                 {children}
             </DashboardLayout>
@@ -56,6 +75,10 @@ export default async function RootLayout({
                 preCalculatedData={preCalculatedData}
                 isApprentice={isApprentice}
                 emptyStateMessage="Aucun événement trouvé après la fusion de tes calendriers"
+                acceptedFriends={acceptedFriends}
+                pendingFriends={pendingFriends}
+                requests={requests}
+                acceptedBy={acceptedBy}
             >
                 {children}
             </DashboardLayout>
@@ -67,6 +90,10 @@ export default async function RootLayout({
             initialCalendars={initialCalendars}
             preCalculatedData={preCalculatedData}
             isApprentice={isApprentice}
+            acceptedFriends={acceptedFriends}
+            pendingFriends={pendingFriends}
+            requests={requests}
+            acceptedBy={acceptedBy}
         >
             {children}
         </DashboardLayout>

@@ -19,10 +19,10 @@ function useApprenticeCalendar(apprenticeCalendar: CalendarType) {
 
   React.useEffect(() => {
     if (date) {
-      const event = findApprenticeDayEvent(date, apprenticeCalendar.events[2]);
+      const event = findApprenticeDayEvent(date, apprenticeCalendar);
       setSelectedEvent(event);
     }
-  }, [date, apprenticeCalendar.events])
+  }, [date, apprenticeCalendar])
 
   return { date, setDate, selectedEvent };
 }

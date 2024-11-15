@@ -1,6 +1,6 @@
 'use client'
 
-import { Building, House, School, Settings, /* Users */ } from "lucide-react";
+import { Building, House, School, Settings, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,12 +31,12 @@ export function NavContent({ isApprentice }: { isApprentice: boolean }) {
             icon: <School className="mr-2 h-4 w-4" />,
             variant: pathname.startsWith("/dashboard/school") ? "secondary" : "ghost",
         },
-        /* {
+        {
             name: "Amis",
             href: "/dashboard/friends",
             icon: <Users className="mr-2 h-4 w-4" />,
             variant: pathname.startsWith("/dashboard/friends") ? "secondary" : "ghost",
-        }, */
+        },
         {
             name: "Paramètres",
             href: "/dashboard/settings",

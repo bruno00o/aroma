@@ -11,14 +11,14 @@ export function LoginFormFields() {
                     id="email"
                     type="email"
                     name="email"
-                    placeholder="shikamaru@konoha.com"
+                    placeholder="email@mail.com"
                     required
                 />
             </div>
             <div className="grid gap-2">
                 <div className="flex items-center">
                     <Label htmlFor="password">Mot de passe</Label>
-                    <Link href="/forgot" className="ml-auto inline-block text-sm underline">
+                    <Link href="/forgot" className="ml-auto inline-block text-sm underline" tabIndex={-1}>
                         Mot de passe oublié ?
                     </Link>
                 </div>

@@ -21,9 +21,10 @@ interface InfoCardProps {
     showRemaining?: boolean;
     eventType?: CalendarApprenticeEventType;
     calendarSchoolEvent?: CalendarSchoolEvent;
+    linkEnable?: boolean;
 }
 
-export function InfoCard({ title, content, date, isLive = false, showRemaining, eventType, calendarSchoolEvent }: InfoCardProps) {
+export function InfoCard({ title, content, date, isLive = false, showRemaining, eventType, calendarSchoolEvent, linkEnable = true }: InfoCardProps) {
 
     const [daysRemaining, setDaysRemaining] = useState("")
     const [showInDays, setShowInDays] = useState(true)
@@ -103,13 +104,13 @@ export function InfoCard({ title, content, date, isLive = false, showRemaining, 
             </CardHeader>
             <CardContent className="pt-6">
                 {(!date && calendarSchoolEvent) && (
-                    <SchoolEventCard event={calendarSchoolEvent} />
+                    <SchoolEventCard event={calendarSchoolEvent} linkEnable={linkEnable} />
                 )}
 
                 {(date) &&
                     <div className="space-y-6">
                         {calendarSchoolEvent && (
-                            <SchoolEventCard event={calendarSchoolEvent} />
+                            <SchoolEventCard event={calendarSchoolEvent} linkEnable={linkEnable} />
                         )}
 
                         <div className="flex items-center space-x-4">

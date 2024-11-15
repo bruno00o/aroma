@@ -43,11 +43,11 @@ export function DashboardHeader({ isApprentice = false }: { isApprentice?: boole
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <form action={logout}>
-                            <DropdownMenuItem>
-                                <button type="submit">
+                            <button type="submit">
+                                <DropdownMenuItem className="cursor-pointer">
                                     Me déconnecter
-                                </button>
-                            </DropdownMenuItem>
+                                </DropdownMenuItem>
+                            </button>
                         </form>
                     </DropdownMenuContent>
                 </DropdownMenu>

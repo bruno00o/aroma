@@ -7,6 +7,8 @@ import { DashboardHeader } from "./dashboard-header";
 import { CalendarsProvider } from "../contexts/calendars-context";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { RecordModel } from "pocketbase";
+import { FriendsProvider } from "../contexts/friends-context";
 
 interface DashboardLayoutProps {
     children: React.ReactNode;
@@ -14,6 +16,10 @@ interface DashboardLayoutProps {
     preCalculatedData: PreCalculatedData;
     isApprentice: boolean;
     emptyStateMessage?: string | null;
+    acceptedFriends: RecordModel[];
+    pendingFriends: RecordModel[];
+    requests: RecordModel[];
+    acceptedBy: RecordModel[];
 }
 
 export function DashboardLayout({
@@ -21,23 +27,29 @@ export function DashboardLayout({
     initialCalendars,
     preCalculatedData,
     isApprentice,
-    emptyStateMessage
+    emptyStateMessage,
+    acceptedFriends,
+    pendingFriends,
+    requests,
+    acceptedBy,
 }: DashboardLayoutProps) {
     const pathname = usePathname();
 
     if (pathname.startsWith("/dashboard/settings")) {
         return (
             <div className="flex min-h-screen w-full flex-col">
-                <DashboardHeader isApprentice={isApprentice} />
-                <CalendarsProvider
-                    calendars={initialCalendars ?? []}
-                    preCalculatedData={preCalculatedData}
-                    isApprentice={isApprentice}
-                >
-                    <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
-                        {children}
-                    </main>
-                </CalendarsProvider>
+                <FriendsProvider acceptedFriends={acceptedFriends} pendingFriends={pendingFriends} requests={requests} acceptedBy={acceptedBy}>
+                    <DashboardHeader isApprentice={isApprentice} />
+                    <CalendarsProvider
+                        calendars={initialCalendars ?? []}
+                        preCalculatedData={preCalculatedData}
+                        isApprentice={isApprentice}
+                    >
+                        <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
+                            {children}
+                        </main>
+                    </CalendarsProvider>
+                </FriendsProvider>
             </div>
         )
     }
@@ -75,16 +87,18 @@ export function DashboardLayout({
 
     return (
         <div className="flex min-h-screen w-full flex-col">
-            <DashboardHeader isApprentice={isApprentice} />
-            <CalendarsProvider
-                calendars={initialCalendars}
-                preCalculatedData={preCalculatedData}
-                isApprentice={isApprentice}
-            >
-                <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
-                    {children}
-                </main>
-            </CalendarsProvider>
+            <FriendsProvider acceptedFriends={acceptedFriends} pendingFriends={pendingFriends} requests={requests} acceptedBy={acceptedBy}>
+                <DashboardHeader isApprentice={isApprentice} />
+                <CalendarsProvider
+                    calendars={initialCalendars}
+                    preCalculatedData={preCalculatedData}
+                    isApprentice={isApprentice}
+                >
+                    <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
+                        {children}
+                    </main>
+                </CalendarsProvider>
+            </FriendsProvider>
         </div>
     );
 }

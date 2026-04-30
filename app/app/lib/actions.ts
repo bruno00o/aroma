@@ -1,7 +1,7 @@
 'use server'
 
 import PocketBase, { ClientResponseError, RecordModel } from 'pocketbase';
-import { cookies, type UnsafeUnwrappedCookies } from 'next/headers';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Calendar } from '@/types';
 
@@ -41,11 +41,11 @@ function getErrorMessage(error: unknown) {
     return "Impossible de t'authentifier";
 }
 
-function setAuthCookie(token: string, model: RecordModel) {
+async function setAuthCookie(token: string, model: RecordModel) {
     const cookie = JSON.stringify({ token, model });
     const expirationDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
-    (cookies() as unknown as UnsafeUnwrappedCookies).set('pb_auth', cookie, {
+    (await cookies()).set('pb_auth', cookie, {
         secure: true,
         path: '/',
         sameSite: 'lax',
@@ -60,7 +60,7 @@ export async function login(_currentState: unknown, formData: FormData): Promise
 
     try {
         const { token, record: model } = await pb.collection('users').authWithPassword(email, password);
-        setAuthCookie(token, model);
+        await setAuthCookie(token, model);
     } catch (error) {
         return { success: false, message: getErrorMessage(error) };
     }
@@ -157,7 +157,7 @@ export async function updateProfile(_currentState: unknown, formData: FormData):
     try {
         const newModel = await pb.collection('users').update(model.id, data);
         pb.authStore.save(token, newModel);
-        setAuthCookie(token, newModel);
+        await setAuthCookie(token, newModel);
         return { success: true, message: 'Profil mis à jour', data };
     } catch (error) {
         console.error(error);

@@ -12,7 +12,7 @@ import dynamic from 'next/dynamic'
 
 
 export default function CalendarTimetable() {
-    const SchoolEventCard = dynamic(() => import('@/components/school-event-card').then(mod => mod.SchoolEventCard), { suspense: true, ssr: false })
+    const SchoolEventCard = dynamic(() => import('@/components/school-event-card').then(mod => mod.SchoolEventCard), { ssr: false })
     
     const searchParams = useSearchParams()
 

@@ -1,7 +1,7 @@
 'use server'
 
 import PocketBase, { ClientResponseError, RecordModel } from 'pocketbase';
-import { cookies } from 'next/headers';
+import { cookies, type UnsafeUnwrappedCookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Calendar } from '@/types';
 
@@ -45,7 +45,7 @@ function setAuthCookie(token: string, model: RecordModel) {
     const cookie = JSON.stringify({ token, model });
     const expirationDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
-    cookies().set('pb_auth', cookie, {
+    (cookies() as unknown as UnsafeUnwrappedCookies).set('pb_auth', cookie, {
         secure: true,
         path: '/',
         sameSite: 'lax',
@@ -96,7 +96,7 @@ export async function signup(_currentState: unknown, formData: FormData): Promis
 }
 
 export async function logout() {
-    cookies().delete('pb_auth');
+    (await cookies()).delete('pb_auth');
     pb.authStore.clear();
     redirect('/');
 }
@@ -114,7 +114,7 @@ export async function forgotPassword(_currentState: unknown, formData: FormData)
 }
 
 export async function fetchUserCalendars(userId?: string): Promise<Calendar[]> {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
     if (!cookie) {
         return [];
     }
@@ -146,7 +146,7 @@ export async function updateProfile(_currentState: unknown, formData: FormData):
         name
     };
 
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
     if (!cookie) {
         return { success: false, message: 'Tu n\'es pas connecté' };
     }
@@ -169,7 +169,7 @@ export async function postNewCalendar(_currentState: unknown, formData: FormData
     const name = formData.get('name') as string;
     const url = formData.get('url') as string;
 
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
     if (!cookie) {
         return { success: false, message: 'Tu n\'es pas connecté' };
     }
@@ -189,7 +189,7 @@ export async function postNewCalendar(_currentState: unknown, formData: FormData
 }
 
 export async function deleteCalendar(id: string, students: string[]) {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
     if (!cookie) {
         return { success: false, message: 'Tu n\'es pas connecté' };
     }
@@ -207,7 +207,7 @@ export async function deleteCalendar(id: string, students: string[]) {
 }
 
 export async function getFriends() {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
     if (!cookie) {
         return [];
     }
@@ -227,7 +227,7 @@ export async function getFriends() {
 
 
 export async function friendRequest(receiver: string) {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
 
     if (!cookie) {
         throw new Error('Tu n\'es pas connecté');
@@ -262,7 +262,7 @@ export async function friendRequest(receiver: string) {
 }
 
 export async function acceptFriendship(id: string) {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
 
     if (!cookie) {
         throw new Error('Tu n\'es pas connecté');
@@ -279,7 +279,7 @@ export async function acceptFriendship(id: string) {
 }
 
 export async function deleteFriendship(id: string) {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
 
     if (!cookie) {
         throw new Error('Tu n\'es pas connecté');

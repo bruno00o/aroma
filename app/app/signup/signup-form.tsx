@@ -11,11 +11,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { useFormState, useFormStatus } from 'react-dom'
+import { useFormStatus } from 'react-dom'
+import { useActionState } from 'react'
 import { signup } from "@/app/lib/actions"
 
 export default function SignupForm() {
-  const [result, dispacth] = useFormState(signup, undefined)
+  const [result, dispacth] = useActionState(signup, undefined)
   const { pending } = useFormStatus()
 
   return (

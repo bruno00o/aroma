@@ -11,9 +11,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { useEffect, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { updateProfile } from "@/app/lib/actions";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Loader2 } from "lucide-react";
 
@@ -45,7 +45,7 @@ function SubmitButton({ enabled }: { enabled: boolean }) {
 
 export function GlobalSettings({ model }: { model: GlobalSettingsProps }) {
     const [enabled, setEnabled] = useState(false);
-    const [result, dispatch] = useFormState(updateProfile, undefined);
+    const [result, dispatch] = useActionState(updateProfile, undefined);
 
     const [formData, setFormData] = useState({
         username: model.username,

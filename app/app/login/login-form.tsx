@@ -11,14 +11,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { useFormState, useFormStatus } from 'react-dom'
+import { useFormStatus } from 'react-dom'
 import { login } from "@/app/lib/actions"
-import { useEffect } from 'react'
+import { useActionState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
 export default function LoginForm() {
   const router = useRouter()
-  const [result, dispacth] = useFormState(login, undefined)
+  const [result, dispacth] = useActionState(login, undefined)
   const { pending } = useFormStatus()
 
   useEffect(() => {

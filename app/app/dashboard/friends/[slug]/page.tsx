@@ -9,7 +9,7 @@ export default async function Page({
     params: Promise<{ slug: string }>
 }) {
     const friendId = (await params).slug
-    const pb_auth = cookies().get('pb_auth');
+    const pb_auth = (await cookies()).get('pb_auth');
     if (!pb_auth) {
         return [];
     }

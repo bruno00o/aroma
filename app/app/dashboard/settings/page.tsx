@@ -2,8 +2,8 @@ import { cookies } from "next/headers";
 import { GlobalSettings } from "./components/global-settings";
 import InstallPrompt from "./components/install-app";
 
-export default function Settings() {
-    const cookie = cookies().get('pb_auth');
+export default async function Settings() {
+    const cookie = (await cookies()).get('pb_auth');
     const { model } = JSON.parse(cookie!.value);
 
     return (

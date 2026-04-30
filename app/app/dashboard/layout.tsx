@@ -10,6 +10,7 @@ import {
 } from "./utils/calendar-utils";
 import { DashboardLayout } from "./components/dashboard-layout";
 import { cookies } from "next/headers";
+import { isDemoAccount } from "../lib/demo";
 
 export const metadata: Metadata = {
     title: "Dashboard",
@@ -28,6 +29,7 @@ export default async function RootLayout({
 
     const { model } = JSON.parse(pb_auth.value);
     const userId = model.id;
+    const isDemo = isDemoAccount(model);
 
     const initialCalendars = await fetchUserCalendars();
     const friendships = await getFriends();
@@ -57,6 +59,7 @@ export default async function RootLayout({
                 initialCalendars={[]}
                 preCalculatedData={preCalculatedData}
                 isApprentice={isApprentice}
+                isDemo={isDemo}
                 emptyStateMessage="Aucun événement trouvé dans tes calendriers"
                 acceptedFriends={acceptedFriends}
                 pendingFriends={pendingFriends}
@@ -74,6 +77,7 @@ export default async function RootLayout({
                 initialCalendars={[]}
                 preCalculatedData={preCalculatedData}
                 isApprentice={isApprentice}
+                isDemo={isDemo}
                 emptyStateMessage="Aucun événement trouvé après la fusion de tes calendriers"
                 acceptedFriends={acceptedFriends}
                 pendingFriends={pendingFriends}
@@ -90,6 +94,7 @@ export default async function RootLayout({
             initialCalendars={initialCalendars}
             preCalculatedData={preCalculatedData}
             isApprentice={isApprentice}
+            isDemo={isDemo}
             acceptedFriends={acceptedFriends}
             pendingFriends={pendingFriends}
             requests={requests}

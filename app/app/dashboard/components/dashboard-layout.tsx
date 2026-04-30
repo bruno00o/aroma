@@ -9,12 +9,14 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { RecordModel } from "pocketbase";
 import { FriendsProvider } from "../contexts/friends-context";
+import { DemoBanner } from "./demo-banner";
 
 interface DashboardLayoutProps {
     children: React.ReactNode;
     initialCalendars: Calendar[] | [];
     preCalculatedData: PreCalculatedData;
     isApprentice: boolean;
+    isDemo: boolean;
     emptyStateMessage?: string | null;
     acceptedFriends: RecordModel[];
     pendingFriends: RecordModel[];
@@ -27,6 +29,7 @@ export function DashboardLayout({
     initialCalendars,
     preCalculatedData,
     isApprentice,
+    isDemo,
     emptyStateMessage,
     acceptedFriends,
     pendingFriends,
@@ -38,6 +41,7 @@ export function DashboardLayout({
     if (pathname.startsWith("/dashboard/settings")) {
         return (
             <div className="flex min-h-screen w-full flex-col">
+                {isDemo && <DemoBanner />}
                 <FriendsProvider acceptedFriends={acceptedFriends} pendingFriends={pendingFriends} requests={requests} acceptedBy={acceptedBy}>
                     <DashboardHeader isApprentice={isApprentice} />
                     <CalendarsProvider
@@ -57,6 +61,7 @@ export function DashboardLayout({
     if (!initialCalendars || preCalculatedData.mergedCalendars === null) {
         return (
             <div className="flex min-h-screen w-full flex-col">
+                {isDemo && <DemoBanner />}
                 <DashboardHeader isApprentice={isApprentice} />
                 <main className="flex min-h-[calc(100vh_-_theme(spacing.16))] flex-1 flex-col gap-4 bg-muted/40 p-4 md:gap-8 md:p-10">
                     <Card className="max-w-[450px]">
@@ -87,6 +92,7 @@ export function DashboardLayout({
 
     return (
         <div className="flex min-h-screen w-full flex-col">
+            {isDemo && <DemoBanner />}
             <FriendsProvider acceptedFriends={acceptedFriends} pendingFriends={pendingFriends} requests={requests} acceptedBy={acceptedBy}>
                 <DashboardHeader isApprentice={isApprentice} />
                 <CalendarsProvider

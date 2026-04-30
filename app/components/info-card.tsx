@@ -2,7 +2,7 @@
 
 import { Building, CalendarDays, Clock, School } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, Suspense, type JSX } from "react"
 import { CalendarApprenticeEventType, CalendarSchoolEvent } from "@/types";
 import { formatApprenticeDayEvent } from "@/app/dashboard/utils/calendar-utils";
 import dynamic from "next/dynamic";

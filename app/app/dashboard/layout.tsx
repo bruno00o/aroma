@@ -21,7 +21,7 @@ export default async function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    const pb_auth = cookies().get('pb_auth');
+    const pb_auth = (await cookies()).get('pb_auth');
     if (!pb_auth) {
         return [];
     }

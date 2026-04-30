@@ -11,11 +11,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { useFormState, useFormStatus } from 'react-dom'
+import { useFormStatus } from 'react-dom'
+import { useActionState } from 'react'
 import { forgotPassword } from "@/app/lib/actions"
 
 export default function ForgotForm() {
-  const [result, dispacth] = useFormState(forgotPassword, undefined)
+  const [result, dispacth] = useActionState(forgotPassword, undefined)
   const { pending } = useFormStatus()
 
   return (

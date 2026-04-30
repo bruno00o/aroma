@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useActionState } from "react";
 import {
     Card,
     CardHeader,
@@ -43,7 +43,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { deleteCalendar, postNewCalendar } from "@/app/lib/actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -152,7 +152,7 @@ export default function CalendarsSettings() {
     const { calendars } = useCalendars();
     const filteredCalendars = useMemo(() => calendars.filter(calendar => !calendar.apprentice), [calendars]);
 
-    const [result, dispatchNewCalendar] = useFormState(postNewCalendar, undefined);
+    const [result, dispatchNewCalendar] = useActionState(postNewCalendar, undefined);
 
     useEffect(() => {
         if (result?.success) {

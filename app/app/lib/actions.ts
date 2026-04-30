@@ -41,11 +41,11 @@ function getErrorMessage(error: unknown) {
     return "Impossible de t'authentifier";
 }
 
-function setAuthCookie(token: string, model: RecordModel) {
+async function setAuthCookie(token: string, model: RecordModel) {
     const cookie = JSON.stringify({ token, model });
     const expirationDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
-    cookies().set('pb_auth', cookie, {
+    (await cookies()).set('pb_auth', cookie, {
         secure: true,
         path: '/',
         sameSite: 'lax',
@@ -60,7 +60,7 @@ export async function login(_currentState: unknown, formData: FormData): Promise
 
     try {
         const { token, record: model } = await pb.collection('users').authWithPassword(email, password);
-        setAuthCookie(token, model);
+        await setAuthCookie(token, model);
     } catch (error) {
         return { success: false, message: getErrorMessage(error) };
     }
@@ -96,7 +96,7 @@ export async function signup(_currentState: unknown, formData: FormData): Promis
 }
 
 export async function logout() {
-    cookies().delete('pb_auth');
+    (await cookies()).delete('pb_auth');
     pb.authStore.clear();
     redirect('/');
 }
@@ -114,7 +114,7 @@ export async function forgotPassword(_currentState: unknown, formData: FormData)
 }
 
 export async function fetchUserCalendars(userId?: string): Promise<Calendar[]> {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
     if (!cookie) {
         return [];
     }
@@ -146,7 +146,7 @@ export async function updateProfile(_currentState: unknown, formData: FormData):
         name
     };
 
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
     if (!cookie) {
         return { success: false, message: 'Tu n\'es pas connecté' };
     }
@@ -157,7 +157,7 @@ export async function updateProfile(_currentState: unknown, formData: FormData):
     try {
         const newModel = await pb.collection('users').update(model.id, data);
         pb.authStore.save(token, newModel);
-        setAuthCookie(token, newModel);
+        await setAuthCookie(token, newModel);
         return { success: true, message: 'Profil mis à jour', data };
     } catch (error) {
         console.error(error);
@@ -169,7 +169,7 @@ export async function postNewCalendar(_currentState: unknown, formData: FormData
     const name = formData.get('name') as string;
     const url = formData.get('url') as string;
 
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
     if (!cookie) {
         return { success: false, message: 'Tu n\'es pas connecté' };
     }
@@ -189,7 +189,7 @@ export async function postNewCalendar(_currentState: unknown, formData: FormData
 }
 
 export async function deleteCalendar(id: string, students: string[]) {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
     if (!cookie) {
         return { success: false, message: 'Tu n\'es pas connecté' };
     }
@@ -207,7 +207,7 @@ export async function deleteCalendar(id: string, students: string[]) {
 }
 
 export async function getFriends() {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
     if (!cookie) {
         return [];
     }
@@ -227,7 +227,7 @@ export async function getFriends() {
 
 
 export async function friendRequest(receiver: string) {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
 
     if (!cookie) {
         throw new Error('Tu n\'es pas connecté');
@@ -262,7 +262,7 @@ export async function friendRequest(receiver: string) {
 }
 
 export async function acceptFriendship(id: string) {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
 
     if (!cookie) {
         throw new Error('Tu n\'es pas connecté');
@@ -279,7 +279,7 @@ export async function acceptFriendship(id: string) {
 }
 
 export async function deleteFriendship(id: string) {
-    const cookie = cookies().get('pb_auth');
+    const cookie = (await cookies()).get('pb_auth');
 
     if (!cookie) {
         throw new Error('Tu n\'es pas connecté');

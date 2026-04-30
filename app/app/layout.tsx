@@ -21,7 +21,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" className="light">
-      <Script src="https://umami.aroma-uge.com/script.js" data-website-id="299713cd-e5fa-43fb-a2c2-fa77cca04f92" />
+      {process.env.NEXT_PUBLIC_UMAMI_URL && (
+        <Script
+          src={process.env.NEXT_PUBLIC_UMAMI_URL}
+          data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+        />
+      )}
       <body className={`${inter.className} antialiased`}>
         {children}
         <Toaster />

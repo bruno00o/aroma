@@ -16,6 +16,7 @@ import { updateProfile } from "@/app/lib/actions";
 import { useFormStatus } from "react-dom";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle, Loader2 } from "lucide-react";
+import { useIsDemo } from "../../contexts/demo-context";
 
 interface GlobalSettingsProps {
     username: string;
@@ -44,6 +45,7 @@ function SubmitButton({ enabled }: { enabled: boolean }) {
 
 
 export function GlobalSettings({ model }: { model: GlobalSettingsProps }) {
+    const isDemo = useIsDemo();
     const [enabled, setEnabled] = useState(false);
     const [result, dispatch] = useActionState(updateProfile, undefined);
 
@@ -58,8 +60,8 @@ export function GlobalSettings({ model }: { model: GlobalSettingsProps }) {
             formData.username !== model.username ||
             formData.first_name !== model.first_name ||
             formData.name !== model.name;
-        setEnabled(isChanged);
-    }, [formData, model]);
+        setEnabled(isChanged && !isDemo);
+    }, [formData, model, isDemo]);
 
     useEffect(() => {
         if (result?.success && result.data) {

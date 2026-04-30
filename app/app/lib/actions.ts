@@ -4,6 +4,9 @@ import PocketBase, { ClientResponseError, RecordModel } from 'pocketbase';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Calendar } from '@/types';
+import { isDemoAccount } from './demo';
+
+const DEMO_DENIED_MESSAGE = "Indisponible en mode démo";
 
 const pb = new PocketBase(process.env.POCKETBASE_URL);
 
@@ -152,6 +155,9 @@ export async function updateProfile(_currentState: unknown, formData: FormData):
     }
 
     const { token, model } = JSON.parse(cookie.value);
+    if (isDemoAccount(model)) {
+        return { success: false, message: DEMO_DENIED_MESSAGE };
+    }
     pb.authStore.save(token, model)
 
     try {
@@ -175,6 +181,9 @@ export async function postNewCalendar(_currentState: unknown, formData: FormData
     }
 
     const { token, model } = JSON.parse(cookie.value);
+    if (isDemoAccount(model)) {
+        return { success: false, message: DEMO_DENIED_MESSAGE };
+    }
     pb.authStore.save(token, model)
 
     const students = [model.id];
@@ -195,6 +204,9 @@ export async function deleteCalendar(id: string, students: string[]) {
     }
 
     const { token, model } = JSON.parse(cookie.value);
+    if (isDemoAccount(model)) {
+        return { success: false, message: DEMO_DENIED_MESSAGE };
+    }
     pb.authStore.save(token, model)
 
     const studentsUpdated = students.filter(student => student !== model.id);
@@ -234,6 +246,9 @@ export async function friendRequest(receiver: string) {
     }
 
     const { token, model } = JSON.parse(cookie.value);
+    if (isDemoAccount(model)) {
+        throw new Error(DEMO_DENIED_MESSAGE);
+    }
     pb.authStore.save(token, model);
 
     const senderId = model.id;
@@ -269,6 +284,9 @@ export async function acceptFriendship(id: string) {
     }
 
     const { token, model } = JSON.parse(cookie.value);
+    if (isDemoAccount(model)) {
+        throw new Error(DEMO_DENIED_MESSAGE);
+    }
     pb.authStore.save(token, model);
 
     try {
@@ -286,6 +304,9 @@ export async function deleteFriendship(id: string) {
     }
 
     const { token, model } = JSON.parse(cookie.value);
+    if (isDemoAccount(model)) {
+        throw new Error(DEMO_DENIED_MESSAGE);
+    }
     pb.authStore.save(token, model);
 
     try {

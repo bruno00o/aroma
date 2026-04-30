@@ -45,6 +45,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { useFormStatus } from "react-dom";
 import { deleteCalendar, postNewCalendar } from "@/app/lib/actions";
+import { useIsDemo } from "../../contexts/demo-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
     AlertDialog,
@@ -61,6 +62,48 @@ import {
 const handleDeleteCalendar = async (calendar: Calendar) => {
     await deleteCalendar(calendar.id, calendar.students)
     window.location.reload()
+}
+
+function ActionsCell({ calendar }: { calendar: Calendar }) {
+    const isDemo = useIsDemo();
+
+    return (
+        <AlertDialog>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-8 w-8 p-0" disabled={isDemo} title={isDemo ? "Indisponible en mode démo" : undefined}>
+                        <span className="sr-only">Ouvrir le menu</span>
+                        <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                    <DropdownMenuItem>
+                        <AlertDialogTrigger>
+                            Supprimer le calendrier
+                        </AlertDialogTrigger>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Es-tu sûr de supprimer le calendrier ?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Tu es sur le point de supprimer le calendrier <span className="font-semibold">{calendar.name}</span>. Cette action est irréversible.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <Button variant='destructive' onClick={() => handleDeleteCalendar(calendar)}>
+                        <AlertDialogAction asChild>
+                        </AlertDialogAction>
+                        Supprimer
+                    </Button>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
 }
 
 const columns: ColumnDef<Calendar>[] = [
@@ -85,52 +128,13 @@ const columns: ColumnDef<Calendar>[] = [
     {
         id: "actions",
         enableHiding: false,
-        cell: ({ row }) => {
-            const calendar = row.original
-
-            return (
-                <AlertDialog>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                                <span className="sr-only">Ouvrir le menu</span>
-                                <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem>
-                                <AlertDialogTrigger>
-                                    Supprimer le calendrier
-                                </AlertDialogTrigger>
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Es-tu sûr de supprimer le calendrier ?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Tu es sur le point de supprimer le calendrier <span className="font-semibold">{calendar.name}</span>. Cette action est irréversible.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Annuler</AlertDialogCancel>
-                            <Button variant='destructive' onClick={() => handleDeleteCalendar(calendar)}>
-                                <AlertDialogAction asChild>
-                                </AlertDialogAction>
-                                Supprimer
-                            </Button>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-            )
-        },
+        cell: ({ row }) => <ActionsCell calendar={row.original} />,
     },
 ]
 
 function SubmitButton() {
     const { pending } = useFormStatus();
+    const isDemo = useIsDemo();
 
     return (
         <>
@@ -140,7 +144,7 @@ function SubmitButton() {
                     Une seconde...
                 </Button>
             ) : (
-                <Button type="submit">
+                <Button type="submit" disabled={isDemo} title={isDemo ? "Indisponible en mode démo" : undefined}>
                     Ajouter
                 </Button>
             )}
@@ -150,6 +154,7 @@ function SubmitButton() {
 
 export default function CalendarsSettings() {
     const { calendars } = useCalendars();
+    const isDemo = useIsDemo();
     const filteredCalendars = useMemo(() => calendars.filter(calendar => !calendar.apprentice), [calendars]);
 
     const [result, dispatchNewCalendar] = useActionState(postNewCalendar, undefined);
@@ -286,7 +291,7 @@ export default function CalendarsSettings() {
             <CardFooter className="border-t px-6 py-4">
                 <Dialog>
                     <DialogTrigger asChild>
-                        <Button>Ajoute un calendrier</Button>
+                        <Button disabled={isDemo} title={isDemo ? "Indisponible en mode démo" : undefined}>Ajoute un calendrier</Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-[90vw] rounded sm:max-w-[425px]">
                         <form action={dispatchNewCalendar}>

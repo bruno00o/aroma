@@ -15,12 +15,14 @@ import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { friendRequest } from '@/app/lib/actions'
 import { useFriends } from '../../contexts/friends-context'
+import { useIsDemo } from '../../contexts/demo-context'
 
 export function FriendRequestCard() {
     const [username, setUsername] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const { toast } = useToast()
     const { addPendingFriend } = useFriends()
+    const isDemo = useIsDemo()
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -76,7 +78,7 @@ export function FriendRequestCard() {
                             />
                         </div>
                     </div>
-                    <Button variant='secondary' type="submit" className="w-full" disabled={isLoading}>
+                    <Button variant='secondary' type="submit" className="w-full" disabled={isLoading || isDemo} title={isDemo ? "Indisponible en mode démo" : undefined}>
                         {isLoading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

@@ -1,3 +1,8 @@
 .DS_Store
 *.md
 !README.md
+!CHANGELOG.md
+repos/
+spikes/
+.claude/worktrees/
+.env*

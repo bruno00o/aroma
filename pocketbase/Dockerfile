@@ -1,22 +1,19 @@
-FROM alpine:latest
+FROM golang:1.27.4-alpine3.24 AS build
 
-ARG PB_VERSION=0.22.21
+ARG PB_VERSION=0.22.57
 
-RUN apk add --no-cache \
-    unzip \
-    ca-certificates
+ENV CGO_ENABLED=0 GOBIN=/out
 
-# download and unzip PocketBase
-ADD https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip /tmp/pb.zip
-RUN unzip /tmp/pb.zip -d /pb/
+RUN go install -trimpath -ldflags="-s -w -X github.com/pocketbase/pocketbase.Version=${PB_VERSION}" github.com/pocketbase/pocketbase/examples/base@v${PB_VERSION}
 
-# uncomment to copy the local pb_migrations dir into the image
+FROM alpine:3.25.0
+
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates
+
+COPY --from=build /out/base /pb/pocketbase
 COPY ./pb_migrations /pb/pb_migrations
-
-# uncomment to copy the local pb_hooks dir into the image
 COPY ./pb_hooks /pb/pb_hooks
 
 EXPOSE 8090
 
-# start PocketBase
 CMD ["/pb/pocketbase", "serve", "--http=0.0.0.0:8090"]

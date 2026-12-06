@@ -2,6 +2,11 @@ name: docker
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        type: string
+        required: false
+        default: ""
   workflow_call:
     inputs:
       version:
@@ -44,8 +49,8 @@ jobs:
       - uses: docker/login-action@v4.6.0
         with:
           registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GH_PAT }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - id: meta
         uses: docker/metadata-action@v6.2.0

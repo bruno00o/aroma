@@ -22,6 +22,10 @@ function codeToMessage(code: string) {
             return "Le mot de passe doit contenir entre 8 et 72 caractères";
         case 'validation_invalid_url':
             return "L'url n'est pas valide";
+        case 'validation_invalid_token':
+            return "Ce lien n'est plus valide, refais une demande";
+        case 'validation_values_mismatch':
+            return "Les mots de passe ne correspondent pas";
         default:
             return "Une erreur s'est produite";
     }
@@ -114,6 +118,30 @@ export async function forgotPassword(_currentState: unknown, formData: FormData)
     }
 
     return { success: true, message: `Un email de réinitialisation a été envoyé à ${email}` };
+}
+
+export async function confirmEmail(token: string): Promise<{ success: boolean, message: string }> {
+    try {
+        await pb.collection('users').confirmVerification(token);
+    } catch {
+        return { success: false, message: "Ce lien de confirmation n'est plus valide" };
+    }
+
+    return { success: true, message: "Ton adresse email est confirmée" };
+}
+
+export async function resetPassword(_currentState: unknown, formData: FormData): Promise<{ success: boolean, message: string }> {
+    const token = formData.get('token') as string;
+    const password = formData.get('password') as string;
+    const passwordConfirm = formData.get('password-confirm') as string;
+
+    try {
+        await pb.collection('users').confirmPasswordReset(token, password, passwordConfirm);
+    } catch (error) {
+        return { success: false, message: getErrorMessage(error) };
+    }
+
+    return { success: true, message: "Ton mot de passe a été modifié" };
 }
 
 export async function fetchUserCalendars(userId?: string): Promise<Calendar[]> {
